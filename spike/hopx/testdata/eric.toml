@@ -1,0 +1,32 @@
+# hopx config, imported from ~/.config/hop/config.zsh by `hopx config import`.
+version = 1
+presets = ['terragrunt', 'terraform-modules', 'helm', 'serverless', 'puppet', 'backstage', 'dir', 'file']
+
+[[kind]]
+name = 'tg'
+extend = true
+trim = { scope = 'team-', env = 'env-' }
+
+[[kind]]
+name = 'name262'
+desc = 'name262 services'
+default = true
+dirs = ['name262/services']
+scope = '-'
+preview = ['service.conf', 'conf/base.conf', 'conf/name104.conf', 'playbook/*.md', 'dashboards/*']
+
+[[kind]]
+name = 'conf'
+desc = 'per-role conf files'
+files = ['name262/services/*/conf/*/*.conf']
+under = 'name262/services'
+layout = ['scope,-,name,env']
+strip_ext = true
+
+[[kind]]
+name = 'rules'
+desc = 'prometheus rules'
+files = ['kubernetes/charts/name094/*/*/rules.yaml']
+under = 'kubernetes/charts/name094'
+layout = ['scope,env,-']
+name_template = '{scope}/{env}'
