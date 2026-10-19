@@ -138,7 +138,6 @@ func TestHeadlessAgainstHop03(t *testing.T) {
 	}
 	e := newE2E(t)
 	e.hophome = home
-	t.Setenv("HOP_LAYOUT", "")
 	origin := map[string]string{
 		"name248/configuration":       "git@github.com:name248/configuration.git",
 		"personal/configuration-old": "https://github.com/name248/configuration",
