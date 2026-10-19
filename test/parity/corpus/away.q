@@ -6,7 +6,7 @@ README.md
 terraform/team-nope
 configuration/terraform/team-nope
 file name248/configuration/README.md
-file ~/name248/configuration/README.md
+file @REPO@/README.md
 name248/configuration
 name248
 configuration
