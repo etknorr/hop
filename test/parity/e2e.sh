@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # e2e.sh: the Go hop against zsh hop end to end, through each one's shell function, over eval_real's query sets and two more.
 # - HOP_PARITY_HOME (a zsh hop install, the oracle) and HOP_PARITY_REPO (the repo to sweep) are required; HOP_PARITY_ZSHCONFIG
-#   is the oracle's config.zsh (default zsh hop's own path) and HOP_PARITY_CONFIG the Go side's TOML (default testdata/eric.toml).
+#   is the oracle's config.zsh (default zsh hop's own path) and HOP_PARITY_CONFIG the Go side's TOML (default: that config.zsh, imported).
 # - The sets are built by that hop from its own rows (sets.zsh), so they are what its eval_real would sweep.
 # - A verdict is jump (the function cd'd), pick (N matched), none (nothing matched) or rc<N>.
 # - The target is the landing dir for a jump and the "best matches" line for a pick; agree means verdict and target match.
@@ -20,7 +20,7 @@ if [ -z "${HOP_PARITY_HOME:-}" ] || [ -z "${HOP_PARITY_REPO:-}" ]; then
 fi
 root=$HOP_PARITY_REPO
 zshcfg=${HOP_PARITY_ZSHCONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/hop/config.zsh}
-gocfg=${HOP_PARITY_CONFIG:-$repo/testdata/eric.toml}
+gocfg=${HOP_PARITY_CONFIG:-}
 hophome=$HOP_PARITY_HOME
 jumps=${PARITY_JUMPS:-auto unique never}
 vims=${PARITY_VIM:-1 0}
@@ -34,6 +34,11 @@ if [ -z "$bin" ]; then
 	mkdir -p "$out/bin"
 	bin=$out/bin/hop
 	(cd "$repo" && go build -o "$bin" .) || exit 99
+fi
+
+if [ -z "$gocfg" ]; then
+	gocfg=$out/config.toml
+	"$bin" import "$zshcfg" >"$gocfg" || exit 97
 fi
 
 clean() {

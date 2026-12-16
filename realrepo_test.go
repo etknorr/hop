@@ -14,12 +14,13 @@ import (
 	"github.com/etknorr/hop/internal/testfix"
 )
 
-// TestRealRepoPicker drives the picker on a real repo with eric.toml, logging query, key and outcome.
-// - It runs only with HOP_PARITY_REPO set, and never writes outside its temp dir: history, clipboard, code and the editor are stubs.
+// TestRealRepoPicker drives the picker on a real repo with its own config, logging query, key and outcome.
+// - It runs only with HOP_PARITY_REPO and HOP_PARITY_CONFIG set, and writes only in its temp dir, through stubs.
+// - Its queries are words most terragrunt monorepos hold; HOP_PARITY_SUBDIR is where the -c step starts.
 func TestRealRepoPicker(t *testing.T) {
-	repo := os.Getenv("HOP_PARITY_REPO")
-	if repo == "" {
-		t.Skip("set HOP_PARITY_REPO to a repo matching testdata/eric.toml, e.g. ~/name248/configuration")
+	repo, cfg := os.Getenv("HOP_PARITY_REPO"), os.Getenv("HOP_PARITY_CONFIG")
+	if repo == "" || cfg == "" {
+		t.Skip("set HOP_PARITY_REPO to a repo and HOP_PARITY_CONFIG to the TOML config that matches it")
 	}
 	if _, err := exec.LookPath("fzf"); err != nil {
 		t.Skip("fzf not installed")
@@ -46,19 +47,19 @@ func TestRealRepoPicker(t *testing.T) {
 	}
 	settle := func(tm *ptytest.Term) { tm.WaitFor(`\d+/\d+`, 3*time.Second); time.Sleep(400 * time.Millisecond) }
 	for _, s := range []step{
-		{"", nil, nil, []string{"/eks staging", "\r"}, ""},
-		{"", []string{"eks", "staging"}, nil, []string{"\r"}, ""},
+		{"", nil, nil, []string{"/vpc prod", "\r"}, ""},
+		{"", []string{"vpc", "prod"}, nil, []string{"\r"}, ""},
 		{"", []string{"-p", "vpc", "prod"}, nil, []string{"\x1b[B", "\r"}, ""},
-		{"", []string{"thanos"}, nil, []string{"\x19"}, ""},
-		{"", nil, nil, []string{":", "/rules", "\r", "/name173 prime", "\r"}, ""},
-		{"", nil, nil, []string{"\x1ba", "/playbook", "\r"}, ""},
-		{"terraform/name012", []string{"-c"}, nil, []string{"/vpc", "\r"}, ""},
-		{"", []string{"--action=open", "eks", "staging"}, nil, []string{"\r"}, ""},
-		{"", []string{"-k", "file", "-p", "atlantis.yaml"}, nil, []string{"\x0f"}, ""},
-		{"", []string{"-p", "name116"}, []string{"VISUAL=" + filepath.Join(stub, "ed-stub")}, []string{"\x1bo"}, ""},
+		{"", []string{"README"}, nil, []string{"\x19"}, ""},
+		{"", nil, nil, []string{":", "/dir", "\r", "/README", "\r"}, ""},
+		{"", nil, nil, []string{"\x1ba", "/README", "\r"}, ""},
+		{os.Getenv("HOP_PARITY_SUBDIR"), []string{"-c"}, nil, []string{"/vpc", "\r"}, ""},
+		{"", []string{"--action=open", "vpc", "prod"}, nil, []string{"\r"}, ""},
+		{"", []string{"-k", "file", "-p", "README.md"}, nil, []string{"\x0f"}, ""},
+		{"", []string{"-p", "vpc"}, []string{"VISUAL=" + filepath.Join(stub, "ed-stub")}, []string{"\x1bo"}, ""},
 		{"", []string{"-w"}, nil, []string{"\x1b"}, ""},
 		{"", nil, nil, []string{"h", "h", "\x1b"}, ""},
-		{"", []string{"-R"}, nil, []string{"/configuration", "\x1b", "l", "/vpc prod", "\r"}, ""},
+		{"", []string{"-R"}, nil, []string{"/" + filepath.Base(repo), "\x1b", "l", "/vpc prod", "\r"}, ""},
 	} {
 		os.Remove(log)
 		cf := filepath.Join(tmp, "cmd")
@@ -66,7 +67,7 @@ func TestRealRepoPicker(t *testing.T) {
 		c := exec.Command(bin, s.args...)
 		c.Dir = filepath.Join(repo, s.dir)
 		c.Env = append([]string{"PATH=" + stub + ":" + os.Getenv("PATH"), "HOME=" + testfix.RealHome, "TMPDIR=" + tmp, "PWD=" + c.Dir,
-			"LANG=en_US.UTF-8", "TERM=xterm-256color", "SHELL=/bin/zsh", "HOP_CONFIG=" + testdata("eric.toml"),
+			"LANG=en_US.UTF-8", "TERM=xterm-256color", "SHELL=/bin/zsh", "HOP_CONFIG=" + cfg,
 			"HOP_HISTFILE=" + filepath.Join(tmp, "hist"), "HOP_CMDFILE=" + cf, "HOP_FZF_HEIGHT=", "FZF_DEFAULT_OPTS="}, s.env...)
 		start := time.Now()
 		term, err := ptytest.Start(c, 45, 160)

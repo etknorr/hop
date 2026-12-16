@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # resolve.sh: the Go hop's resolver against zsh hop's on eval_real's five query sets, for HOP_JUMP auto, unique and never.
 # - HOP_PARITY_HOME (a zsh hop install, the oracle) and HOP_PARITY_REPO (the repo to sweep) are required; HOP_PARITY_ZSHCONFIG
-#   is the oracle's config.zsh (default zsh hop's own path) and HOP_PARITY_CONFIG the Go side's TOML (default testdata/eric.toml).
+#   is the oracle's config.zsh (default zsh hop's own path) and HOP_PARITY_CONFIG the Go side's TOML (default: that config.zsh, imported).
 # - The last three sets are stress sets for the approximate tiers; the go/no-go bar reads only the first five.
 # - core compares verdict, tier, rule and target rel; full compares the whole line: n, m, inj, every candidate, query, note, report.
 # - Each run is repeated with the modal layer on and off (PARITY_VIM, default "1 0"), since the T4 hint reads HOP_VIM.
@@ -15,7 +15,7 @@ if [ -z "${HOP_PARITY_HOME:-}" ] || [ -z "${HOP_PARITY_REPO:-}" ]; then
 fi
 root=$HOP_PARITY_REPO
 zshcfg=${HOP_PARITY_ZSHCONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/hop/config.zsh}
-gocfg=${HOP_PARITY_CONFIG:-$repo/testdata/eric.toml}
+gocfg=${HOP_PARITY_CONFIG:-}
 hopdir=$HOP_PARITY_HOME
 jumps=${PARITY_JUMPS:-auto unique never}
 vims=${PARITY_VIM:-1 0}
@@ -26,6 +26,11 @@ trap 'rm -rf "$out"' EXIT
 if [ -z "$bin" ]; then
 	bin=$out/hop
 	(cd "$repo" && go build -o "$bin" .) || exit 99
+fi
+
+if [ -z "$gocfg" ]; then
+	gocfg=$out/config.toml
+	"$bin" import "$zshcfg" >"$gocfg" || exit 97
 fi
 
 clean() {

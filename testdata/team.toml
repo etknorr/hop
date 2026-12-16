@@ -1,4 +1,4 @@
-# hop config, imported from ~/.config/hop/config.zsh by `hop import`.
+# hop config, imported from testdata/team.zsh by `hop import`.
 # Every kind is written out in full, so no recipe change can move these rows.
 version = 1
 recipes = []
@@ -13,7 +13,7 @@ default = true
 marker = 'terragrunt.hcl'
 under = 'terraform'
 layout = ['scope,env,region,name...', 'scope,name...']
-trim = { scope = 'team-', env = 'env-' }
+trim = { scope = 'team-', env = 'tier-' }
 preview = ['main.tf', '*.tf', 'terragrunt.hcl', 'README.md']
 preview_skip = ['provider_*.tf', 'variables_defaults.tf', 'versions_override.tf']
 
@@ -87,25 +87,25 @@ desc = 'every tracked file'
 files = ['**']
 
 [[kind]]
-name = 'name262'
-desc = 'name262 services'
+name = 'nomad'
+desc = 'nomad services'
 default = true
-dirs = ['name262/services']
+dirs = ['nomad/services']
 scope = '-'
 preview = ['service.conf', 'conf/base.conf', 'conf/name104.conf', 'playbook/*.md', 'dashboards/*']
 
 [[kind]]
 name = 'conf'
 desc = 'per-role conf files'
-files = ['name262/services/*/conf/*/*.conf']
-under = 'name262/services'
+files = ['nomad/services/*/conf/*/*.conf']
+under = 'nomad/services'
 layout = ['scope,-,name,env']
 strip_ext = true
 
 [[kind]]
 name = 'rules'
 desc = 'prometheus rules'
-files = ['kubernetes/charts/name094/*/*/rules.yaml']
-under = 'kubernetes/charts/name094'
+files = ['kubernetes/charts/svc-policy/*/*/rules.yaml']
+under = 'kubernetes/charts/svc-policy'
 layout = ['scope,env,-']
 name_template = '{scope}/{env}'

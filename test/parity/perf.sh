@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # perf.sh: the Go hop against zsh hop for speed: enumeration, resolve per tier, and end to end through the shell function.
 # - HOP_PARITY_HOME (a zsh hop install, the oracle) and HOP_PARITY_REPO (the repo to sweep) are required; HOP_PARITY_ZSHCONFIG
-#   is the oracle's config.zsh (default zsh hop's own path) and HOP_PARITY_CONFIG the Go side's TOML (default testdata/eric.toml).
+#   is the oracle's config.zsh (default zsh hop's own path) and HOP_PARITY_CONFIG the Go side's TOML (default: that config.zsh, imported).
 # - Enumeration: go is a whole `hop __dump-rows` process; zsh is _hop_rows in an already-sourced shell, which is what hop() pays.
 # - Resolve: per query, T0 first, enumeration excluded; zsh's in one sourced shell, go's from __resolve-dump --ms.
 # - End to end: every PERF_EVERY-th query of each set, plus e2e.sh's v03 and away, serially and headless through both functions.
@@ -15,7 +15,7 @@ if [ -z "${HOP_PARITY_HOME:-}" ] || [ -z "${HOP_PARITY_REPO:-}" ]; then
 fi
 root=$HOP_PARITY_REPO
 zshcfg=${HOP_PARITY_ZSHCONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/hop/config.zsh}
-gocfg=${HOP_PARITY_CONFIG:-$repo/testdata/eric.toml}
+gocfg=${HOP_PARITY_CONFIG:-}
 hophome=$HOP_PARITY_HOME
 runs=${PERF_RUNS:-15}
 every=${PERF_EVERY:-10}
@@ -27,6 +27,11 @@ if [ -z "$bin" ]; then
 	mkdir -p "$out/bin"
 	bin=$out/bin/hop
 	(cd "$repo" && go build -o "$bin" .) || exit 99
+fi
+
+if [ -z "$gocfg" ]; then
+	gocfg=$out/config.toml
+	"$bin" import "$zshcfg" >"$gocfg" || exit 97
 fi
 
 clean() {

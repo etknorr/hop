@@ -13,12 +13,13 @@ if [[ -z $hopdir || -z $root ]]; then
 	print -ru2 -- "usage: HOP_PARITY_HOME=<zsh hop dir> HOP_PARITY_REPO=<repo> [HOP_PARITY_ZSHCONFIG=<config.zsh>] [HOP_PARITY_CONFIG=<config.toml>] $0 [RUNS]"
 	return 2
 fi
-local zshcfg=${HOP_PARITY_ZSHCONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/hop/config.zsh} gocfg=${HOP_PARITY_CONFIG:-$repo/testdata/eric.toml}
+local zshcfg=${HOP_PARITY_ZSHCONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/hop/config.zsh} gocfg=${HOP_PARITY_CONFIG:-}
 local -i runs=${1:-15} n=15
 local tmp
 tmp=$(mktemp -d) || return 1
 mkdir -p "$tmp/darwin" "$tmp/linux"
 (cd "$repo" && go build -o "$tmp/darwin/hop" . && GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o "$tmp/linux/hop" .) || return 1
+[[ -n $gocfg ]] || { gocfg=$tmp/config.toml; "$tmp/darwin/hop" import "$zshcfg" >"$gocfg" || return 1 }
 local cfg=$gocfg
 local -a envv=(env -i HOME="$tmp" PATH="$tmp/darwin:/usr/bin:/bin:/opt/homebrew/bin" LANG=en_US.UTF-8 TERM=xterm-256color TMPDIR="$tmp/"
 	XDG_CACHE_HOME="$tmp/cache")

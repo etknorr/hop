@@ -362,16 +362,16 @@ func TestPath(t *testing.T) {
 	}
 }
 
-func TestEricConfigLoads(t *testing.T) {
+func TestTeamConfigLoads(t *testing.T) {
 	clearEnv(t)
-	c, err := Load(filepath.Join("..", "..", "testdata", "eric.toml"))
+	c, err := Load(filepath.Join("..", "..", "testdata", "team.toml"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := strings.Join(c.AllKinds(), " "); got != "tg mod helm serverless puppet backstage dir file name262 conf rules" {
+	if got := strings.Join(c.AllKinds(), " "); got != "tg mod helm serverless puppet backstage dir file nomad conf rules" {
 		t.Errorf("kinds = %s", got)
 	}
-	if got := strings.Join(c.DefaultKinds(), " "); got != "tg mod helm dir name262" {
+	if got := strings.Join(c.DefaultKinds(), " "); got != "tg mod helm dir nomad" {
 		t.Errorf("defaults = %s", got)
 	}
 	if len(c.Warnings) > 0 {

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # rows.sh: the Go hop's rows against zsh hop's _hop_generate, per kind, for the default set, and for -w and -R.
 # - HOP_PARITY_HOME (a zsh hop install, the oracle) and HOP_PARITY_REPO (the repo to sweep) are required; HOP_PARITY_ZSHCONFIG
-#   is the oracle's config.zsh (default zsh hop's own path) and HOP_PARITY_CONFIG the Go side's TOML (default testdata/eric.toml).
+#   is the oracle's config.zsh (default zsh hop's own path) and HOP_PARITY_CONFIG the Go side's TOML (default: that config.zsh, imported).
 # - Prints `kind rows-zsh rows-go IDENTICAL|DIFF first-diff-line set-diff`; set-diff counts ANSI-stripped rows in only one side.
 # - Exit status is the number of DIFF lines, capped at 99.
 set -u
@@ -13,7 +13,7 @@ if [ -z "${HOP_PARITY_HOME:-}" ] || [ -z "${HOP_PARITY_REPO:-}" ]; then
 fi
 root=$HOP_PARITY_REPO
 zshcfg=${HOP_PARITY_ZSHCONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/hop/config.zsh}
-gocfg=${HOP_PARITY_CONFIG:-$repo/testdata/eric.toml}
+gocfg=${HOP_PARITY_CONFIG:-}
 hopdir=$HOP_PARITY_HOME
 bin=${HOP_BIN:-}
 out=$(mktemp -d "${TMPDIR:-/tmp}/hop-parity.XXXXXX")
@@ -22,6 +22,11 @@ trap 'rm -rf "$out"' EXIT
 if [ -z "$bin" ]; then
 	bin=$out/hop
 	(cd "$repo" && go build -o "$bin" .) || exit 99
+fi
+
+if [ -z "$gocfg" ]; then
+	gocfg=$out/config.toml
+	"$bin" import "$zshcfg" >"$gocfg" || exit 97
 fi
 
 clean() {

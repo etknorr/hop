@@ -243,10 +243,36 @@ func TestImportBareProviderWarns(t *testing.T) {
 	}
 }
 
-// TestEricConfig re-imports Eric's live config.zsh, only for a parity run, since that file is his to change.
-func TestEricConfig(t *testing.T) {
+func TestImportTeamMatchesCheckedIn(t *testing.T) {
+	needZsh(t)
+	root := testfix.ModuleRoot()
+	t.Chdir(root)
+	res, err := Import(filepath.Join("testdata", "team.zsh"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := strings.ReplaceAll(res.TOML(filepath.Join("testdata", "team.zsh")), tildePath("testdata"), "testdata")
+	want, _ := os.ReadFile(filepath.Join(root, "testdata", "team.toml"))
+	if got != string(want) {
+		t.Errorf("testdata/team.toml is stale\n--- import\n%s", got)
+	}
+	if len(res.Warnings) != 0 {
+		t.Errorf("warnings: %q", res.Warnings)
+	}
+	c := loadTOML(t, string(want))
+	if got := strings.Join(c.AllKinds(), " "); got != "tg mod helm serverless puppet backstage dir file nomad conf rules" {
+		t.Errorf("kinds = %s", got)
+	}
+	if got := strings.Join(c.DefaultKinds(), " "); got != "tg mod helm dir nomad" {
+		t.Errorf("defaults = %s", got)
+	}
+}
+
+// TestLiveConfigImport re-imports the user's own config.zsh, only for a parity run, since that file is theirs to change.
+// - With HOP_PARITY_CONFIG set, the import must equal it, which is how a local TOML for the parity scripts is kept current.
+func TestLiveConfigImport(t *testing.T) {
 	if os.Getenv("HOP_PARITY_REPO") == "" {
-		t.Skip("set HOP_PARITY_REPO to check testdata/eric.toml against $HOP_PARITY_ZSHCONFIG, default ~/.config/hop/config.zsh")
+		t.Skip("set HOP_PARITY_REPO to import $HOP_PARITY_ZSHCONFIG, default ~/.config/hop/config.zsh, and compare it with $HOP_PARITY_CONFIG")
 	}
 	needZsh(t)
 	t.Setenv("HOME", testfix.RealHome)
@@ -258,15 +284,13 @@ func TestEricConfig(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want, _ := os.ReadFile(filepath.Join(testfix.ModuleRoot(), "testdata", "eric.toml"))
-	if got := res.TOML(src); got != string(want) {
-		t.Errorf("testdata/eric.toml is stale\n--- import\n%s", got)
+	got := res.TOML(src)
+	if p := os.Getenv("HOP_PARITY_CONFIG"); p != "" {
+		if want, _ := os.ReadFile(p); got != string(want) {
+			t.Errorf("%s is stale\n--- import\n%s", p, got)
+		}
 	}
-	c := loadTOML(t, string(want))
-	if got := strings.Join(c.AllKinds(), " "); got != "tg mod helm serverless puppet backstage dir file name262 conf rules" {
-		t.Errorf("kinds = %s", got)
-	}
-	if got := strings.Join(c.DefaultKinds(), " "); got != "tg mod helm dir name262" {
-		t.Errorf("defaults = %s", got)
+	if c := loadTOML(t, got); len(c.AllKinds()) == 0 || len(c.Warnings) > 0 {
+		t.Errorf("kinds %q, warnings %q", c.AllKinds(), c.Warnings)
 	}
 }
