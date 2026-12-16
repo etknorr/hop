@@ -53,7 +53,7 @@ go build -o bin/hop . && cd "$REPO" && eval "$(/path/to/checkout/bin/hop init zs
 ## Resolving a query
 
 - [ ] `hop acct sec prod`, or any query whose words name an ancestor dir, opens with that dir first, then its children; the first key you type re-sorts into fzf's order.
-- [ ] A typo, such as `hop securty-tooling-prod` in a repo with `sec-tools-prod`, opens with `no exact match for: ... (showing: ...)` as the header's first line, above the SEARCH legend.
+- [ ] A typo, such as `hop paymnts-gateway` in a repo with `payments-gateway`, opens with `no exact match for: ... (showing: ...)` as the header's first line, above the SEARCH legend.
 - [ ] `hop zzqx` opens on the query with `nothing close to: zzqx (esc twice clears)`, and `esc` `esc` does clear it.
 - [ ] On fzf 0.67.0 or later, type a long path so the list scrolls along it: the name column stays visible.
 - [ ] The dim path column is readable on both a light and a dark theme.

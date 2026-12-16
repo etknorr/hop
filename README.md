@@ -426,7 +426,7 @@ the picker on that kind, even when it holds one target. `hop -k file` is the for
 lone target. A default kind such as `tg`, a kind name after the first word, a kind with no targets
 here, and a word some default target holds all stay plain words, so `hop puppet` in a repo with a
 top-level `puppet/` still goes to that dir. A kind name that's only part of a word, as `conf` is of
-`name120`, doesn't count as held. Nothing is read as `-k` when you pass `-k` or `-a`, or under
+`app-config`, doesn't count as held. Nothing is read as `-k` when you pass `-k` or `-a`, or under
 `-w` or `-R`, which list no kinds. Outside a repo it's read only when one path follows it, so
 `hop file services/x` from `~` looks the path up in your repos as `hop -k file services/x` does,
 while `hop puppet` from `~` stays a workspace query. With no terminal, a rest that matches nothing
@@ -443,7 +443,7 @@ window. An exact match jumps when one of these holds, checked in this order:
 | Rule | When | Example |
 |---|---|---|
 | J1 | exactly one target matches | `payments api` |
-| J1b | every match is in one directory, and Enter is plain `cd` | `monitoring/grafana`, whose files all sit in `deploy/monitoring/` |
+| J1b | every match is in one directory, and Enter is plain `cd` | `monitoring/dashboards`, whose files all sit in `deploy/monitoring/` |
 | J3 | exactly one row matches on its name line alone, and no other match's name line is clipped with `…`, except a name its path spells out whole, which is matched whole | `disaster-recovery prod` |
 | J0 | at the workspace and repo levels only: one word, and exactly one target's name is that word | `platform` from `~`, past `platform.old` |
 | J2 | every match is under one directory, the words name that directory on whole-word boundaries, and none of them is a kind name | `payments-prod` jumps to `infra/payments-prod/` |
@@ -469,7 +469,7 @@ rewrite and no added rows.
 Outside a repo, a path is looked up in your repos and workspace roots first, as step 1 describes.
 Any other query is resolved against your workspaces, and when none matches exactly hop tries your
 repos too and keeps the closer result, a tie going to the workspaces. So `hop tf vpc` from `~`
-lands on `name134` instead of a workspace that only matched `tf`.
+lands on `tf-vpc-module` instead of a workspace that only matched `tf`.
 
 `HOP_JUMP` sets how eager this is. `auto` allows every rule above. `unique` allows literal paths,
 J1, J1b and J3, so a query jumps only when it names one target. `never` always opens the picker,
@@ -816,6 +816,9 @@ each query lands, and `perf.sh` how long both take. Each needs the oracle and th
 ```sh
 HOP_PARITY_HOME=<zsh hop 0.3.1 checkout> HOP_PARITY_REPO=<repo> HOP_PARITY_CONFIG=<config.toml> test/parity/rows.sh
 ```
+
+The queries come from the repo's own rows, and the config defaults to the zsh config, imported, so
+nothing about the repo is kept here. [CONTRIBUTING.md](CONTRIBUTING.md) lists the overrides.
 
 [docs/SMOKE.md](docs/SMOKE.md) is what's left for a person: whether the layout reads well at 80
 columns, and where VS Code puts what a `code` call opens.

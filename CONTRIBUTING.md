@@ -37,6 +37,11 @@ export HOP_PARITY_HOME=<zsh hop 0.3.1 checkout> HOP_PARITY_REPO=<repo> HOP_PARIT
 test/parity/rows.sh && test/parity/resolve.sh && test/parity/e2e.sh
 ```
 
+Without `HOP_PARITY_CONFIG`, each script imports `HOP_PARITY_ZSHCONFIG` (default zsh hop's own
+`config.zsh`) into its temp dir. The query sets are built from the repo's own rows. To sweep queries
+of your own instead, keep them in files outside this repo and name them in `HOP_PARITY_QUERIES`,
+`HOP_PARITY_V03` or `HOP_PARITY_AWAY`; `test/parity/gen.zsh` describes each set.
+
 ## House style
 
 - `gofmt`, and `go vet` clean.
