@@ -360,7 +360,7 @@ _hop_run() {
 # - Drilling scopes $HOP_REPOS to the chosen workspace, so the repo picker needs no new argument.
 # - fallback is set only when hop chose this level itself, outside a repo, rather than by -w.
 # - Then a query no workspace answers exactly is tried against the repos too, and the closer tier wins.
-# - So `hop configuration` from ~ finds the repo, and `hop tf eks` is not a workspace pick that ignored eks.
+# - So `hop monorepo` from ~ finds the repo, and `hop tf eks` is not a workspace pick that ignored eks.
 # - A tie goes to the workspaces, which is the level hop chose.
 _hop_ws_picker() {
 	emulate -L zsh

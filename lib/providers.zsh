@@ -24,7 +24,7 @@ typeset -g _HOP_C_ENV=$'\e[35m'
 # - Each width below is a cap: a list's column is as wide as its longest value, up to that cap.
 # - The name also has a floor, so a list of short names is not crammed against the kind column.
 # - Past _HOP_W_NAME_FIT, the name column fits 95% of the list's names, and the longest few are clipped.
-# - Sized for its longest, configuration's four 53-character helm names pushed env and the path off 1041 rows at 120 columns.
+# - Sized for its longest, a repo's four 53-character helm names pushed env and the path off 1041 rows at 120 columns.
 # - The kind floor fits dir, file and helm, so a dir row the resolver adds to a tg-only list is not cut to `d…`.
 typeset -g _HOP_W_NAME=56
 typeset -g _HOP_W_NAME_MIN=20
@@ -434,7 +434,7 @@ _hop_provider_dir() {
 }
 
 # repo — used only by the repo picker, never part of a normal kind list.
-# - No repo root applies here, so rel is the ~ form, which is what `hop -R strava/conf` matches.
+# - No repo root applies here, so rel is the ~ form, which is what `hop -R work/mono` matches.
 _hop_provider_repo() {
 	emulate -L zsh
 	local r REPLY _hop_gen_root=''
