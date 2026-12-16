@@ -257,16 +257,16 @@ nt_run 'hop vpc' "$NT_MREPO" "$NT_MPIN"
 assert_eq 0 "$NT_HUNG"
 assert_eq 1 "$NT_ST"
 assert_contains "$NT_ERR" '5 targets matched the query: vpc'
-assert_contains "$NT_ERR" $'\n''hop: best matches: terraform/acct-data-platform-prod/env-prod/us-east-1/vpc/, terraform/acct-infrastructure/env-dev/us-east-1/vpc/, terraform/acct-infrastructure/env-prod/us-east-1/vpc/'$'\n' \
+assert_contains "$NT_ERR" $'\n''hop: best matches: terraform/team-data-science-prod/tier-prod/us-east-1/vpc/, terraform/team-infrastructure/tier-dev/us-east-1/vpc/, terraform/team-infrastructure/tier-prod/us-east-1/vpc/'$'\n' \
 	'the best three rels, in fzf order, are what tell a user how to narrow it'
 assert_contains "$NT_ERR" 'hop: narrow the query until exactly one target matches' 'an exact pick is the one case narrowing fixes'
 assert_eq "$NT_MREPO" "$NT_PWD"
 
 t 'no ctty, a typo says what it was read as and leaves the shell where it was'
-nt_run 'hop securty-tooling-prod' "$NT_MREPO" "$NT_MPIN"
+nt_run 'hop settlment-svcs-prod' "$NT_MREPO" "$NT_MPIN"
 assert_eq 0 "$NT_HUNG"
 assert_eq 1 "$NT_ST" 'an approximate match never jumps, so with no terminal it has to fail'
-assert_contains "$NT_ERR" 'hop: no exact match for: securty-tooling-prod (read as: security tooling prod)'
+assert_contains "$NT_ERR" 'hop: no exact match for: settlment-svcs-prod (read as: settlement svcs prod)'
 assert_eq "$NT_MREPO" "$NT_PWD"
 assert_contains "$NT_ERR" 'hop: fix the spelling, since hop never jumps on a corrected query.'
 assert_not_contains "$NT_ERR" 'narrow the query' 'no narrower query can jump on a corrected one'
@@ -278,24 +278,24 @@ assert_contains "$NT_ERR" 'hop: drop or fix: zzqx'
 assert_not_contains "$NT_ERR" 'narrow the query'
 
 t 'no ctty, -p on one match says -p always picks, instead of advising a narrower query'
-nt_run 'hop -p eks security' "$NT_MREPO" "$NT_MPIN"
+nt_run 'hop -p eks settlement' "$NT_MREPO" "$NT_MPIN"
 assert_eq 1 "$NT_ST"
-assert_contains "$NT_ERR" '1 target matched the query: eks security'
+assert_contains "$NT_ERR" '1 target matched the query: eks settlement'
 assert_contains "$NT_ERR" 'hop: -p and HOP_JUMP=never always open the picker, and the picker needs a terminal.'
 assert_not_contains "$NT_ERR" 'narrow the query'
 
 t 'no ctty, over the row cap a typo says it was not corrected, and why'
-nt_run '_HOP_APPROX_MAX=3; hop securty-tooling-prod' "$NT_MREPO" "$NT_MPIN"
+nt_run '_HOP_APPROX_MAX=3; hop settlment-svcs-prod' "$NT_MREPO" "$NT_MPIN"
 assert_eq 1 "$NT_ST"
-assert_contains "$NT_ERR" 'nothing matched the query: securty-tooling-prod'
+assert_contains "$NT_ERR" 'nothing matched the query: settlment-svcs-prod'
 assert_contains "$NT_ERR" 'hop: typo matching skipped above 3 rows, so a misspelt word is not corrected; -k narrows the kinds.'
 
 t 'no ctty, a query every match sits under jumps to that dir and says so'
-nt_run 'hop security-tooling-prod' "$NT_MREPO" "$NT_MPIN"
+nt_run 'hop settlement-svcs-prod' "$NT_MREPO" "$NT_MPIN"
 assert_eq 0 "$NT_HUNG"
 assert_eq 0 "$NT_ST"
-assert_eq "$NT_MREPO/terraform/acct-security-tooling-prod" "$NT_PWD"
-assert_eq 'hop: security-tooling-prod -> terraform/acct-security-tooling-prod/ (all 3 matches are under it)' "$NT_ERR" \
+assert_eq "$NT_MREPO/terraform/team-settlement-svcs-prod" "$NT_PWD"
+assert_eq 'hop: settlement-svcs-prod -> terraform/team-settlement-svcs-prod/ (all 3 matches are under it)' "$NT_ERR" \
 	'J2 is the one jump that prints, because the target is not a row the user saw'
 
 # The control matters: a run that wrote no log at all would pass the T0 case's absence check vacuously.
@@ -306,9 +306,9 @@ assert_contains "$(nt_slurp "$NT_MLOG")" 'generate root='
 
 fixture_tmpdir ntdbg && NT_MLOG="$REPLY/debug.log"
 t 'no ctty, a literal path jumps without enumerating anything'
-nt_run 'hop terraform/acct-security-tooling-prod' "$NT_MREPO" "$NT_MPIN" "export HOP_DEBUG=1 HOP_DEBUG_LOG=${(q)NT_MLOG}"
+nt_run 'hop terraform/team-settlement-svcs-prod' "$NT_MREPO" "$NT_MPIN" "export HOP_DEBUG=1 HOP_DEBUG_LOG=${(q)NT_MLOG}"
 assert_eq 0 "$NT_ST"
-assert_eq "$NT_MREPO/terraform/acct-security-tooling-prod" "$NT_PWD"
+assert_eq "$NT_MREPO/terraform/team-settlement-svcs-prod" "$NT_PWD"
 assert_eq '' "$NT_ERR" 'a literal path is silent, like every jump but J2'
 assert_contains "$(nt_slurp "$NT_MLOG")" 'resolve tier=T0 rule=path verdict=jump'
 assert_not_contains "$(nt_slurp "$NT_MLOG")" 'generate' 'T0 is checked BEFORE _hop_generate, which costs about 300ms on a real repo'

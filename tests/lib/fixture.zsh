@@ -430,55 +430,56 @@ stub_fzf_select() {
 }
 
 # match_fixture -> REPLY is the resolver's fixture repo, with HOP_FIX_CONFIG declaring its kinds.
-# - A slice of a real terraform monorepo, shaped so that every rule in lib/match.zsh has a case needing it.
-# - The tg kind is a real user config's own, --trim included, because J3 reads the trimmed display.
-# - acct-trust-safety-restricted-prod is long on purpose: its scope is clipped, so `trust prod` names one display, and must not jump.
-# - The staging account has no eks, so `eks security` stays the one-row jump it is in the real repo.
-# - cross_account_iam/roles is a real unit, and it is what puts `account` in the T2 vocabulary.
-# - The depth-1 cross_account_iam/terragrunt.hcl beside it is a shared include, which neither layout matches.
-# - raster-catalogue is a word `routemaster` abbreviates, letters in order, so it tempts T2 into an alternative.
+# - A synthetic terraform monorepo, shaped so that every rule in lib/match.zsh has a case needing it.
+# - The tg kind is declared as a user config would declare it, --trim included, because J3 reads the trimmed display.
+# - team-abuse-ops-restricted-prod is long on purpose: its scope is clipped, so `abuse prod` names one display, and must not jump.
+# - team-settlement-svcs-staging is clipped the same way, which hides settlement from its display but not from its rel.
+# - The staging account has no eks, so `eks settlement` stays a one-row jump.
+# - svcs is what services, a word the kubernetes and nomad rows hold, abbreviates to, so T2 can reach the accounts through it.
+# - org_iam/roles is a unit at depth 2, and the depth-1 org_iam/terragrunt.hcl beside it is a shared include, which neither layout matches.
+# - poster-gallery is a word `postmaster` abbreviates, letters in order, so it tempts T2 into an alternative.
 # - The staging account has a README and the prod one has none, so an injected row's preview has both shapes.
-# - acct-l[a]b*# holds pattern characters, which a zsh pattern built from a typed term once failed to match.
+# - team-l[a]b*# holds pattern characters, which a zsh pattern built from a typed term once failed to match.
 match_fixture() {
 	emulate -L zsh
 	fixture_repo match || return 1
 	local d=$REPLY u
 	local tf='resource "null_resource" "x" {}'
-	local sp=terraform/acct-security-tooling-prod/env-prod/us-east-1
-	local ss=terraform/acct-security-tooling-staging/env-staging/us-east-1
-	local ip=terraform/acct-infrastructure/env-prod/us-east-1
+	local sp=terraform/team-settlement-svcs-prod/tier-prod/us-east-1
+	local ss=terraform/team-settlement-svcs-staging/tier-staging/us-east-1
+	local ip=terraform/team-infrastructure/tier-prod/us-east-1
 	fixture_write 'README.md' '# match fixture' || return 1
-	fixture_write 'terraform/acct-security-tooling-prod/terragrunt_aws_account.hcl' 'locals {}' || return 1
-	for u in vpc eks anthropic-compliance-poller; do
+	fixture_write 'terraform/team-settlement-svcs-prod/account.hcl' 'locals {}' || return 1
+	for u in vpc eks invoice-reconcile-exporter; do
 		fixture_write "$sp/$u/terragrunt.hcl" 'include {}' || return 1
 		fixture_write "$sp/$u/main.tf" "$tf" || return 1
 	done
-	for u in vpc upwind; do
+	for u in vpc audit; do
 		fixture_write "$ss/$u/terragrunt.hcl" 'include {}' || return 1
 	done
-	fixture_write 'terraform/acct-security-tooling-staging/README.md' '# security tooling staging' || return 1
-	for u in secor secrets vpc routemaster trust active mesos; do
+	fixture_write 'terraform/team-settlement-svcs-staging/README.md' '# settlement svcs staging' || return 1
+	for u in setup settings vpc postmaster abuse active nomad; do
 		fixture_write "$ip/$u/terragrunt.hcl" 'include {}' || return 1
 	done
-	fixture_write 'terraform/acct-infrastructure/env-dev/us-east-1/vpc/terragrunt.hcl' 'include {}' || return 1
-	fixture_write 'terraform/acct-operations-prod/env-prod/us-east-1/secrets/terragrunt.hcl' 'include {}' || return 1
-	fixture_write 'terraform/acct-data/env-prod/us-east-1/lake/terragrunt.hcl' 'include {}' || return 1
-	fixture_write 'terraform/acct-data-platform-prod/env-prod/us-east-1/vpc/terragrunt.hcl' 'include {}' || return 1
-	fixture_write 'terraform/acct-trust-safety-restricted-prod/env-prod/us-east-1/restricted-storage/terragrunt.hcl' 'include {}' || return 1
-	fixture_write 'terraform/acct-l[a]b*#/env-prod/us-east-1/widget/terragrunt.hcl' 'include {}' || return 1
-	fixture_write 'terraform/acct-map-platform-prod/env-prod/us-east-1/raster-catalogue/terragrunt.hcl' 'include {}' || return 1
-	fixture_write 'terraform/cross_account_iam/terragrunt.hcl' 'locals {}' || return 1
-	fixture_write 'terraform/cross_account_iam/roles/terragrunt.hcl' 'include {}' || return 1
-	fixture_write 'terraform/modules/aws/aws-config/main.tf' 'variable "x" {}' || return 1
+	fixture_write 'terraform/team-infrastructure/tier-dev/us-east-1/vpc/terragrunt.hcl' 'include {}' || return 1
+	fixture_write 'terraform/team-platform-prod/tier-prod/us-east-1/settings/terragrunt.hcl' 'include {}' || return 1
+	fixture_write 'terraform/team-data/tier-prod/us-east-1/lake/terragrunt.hcl' 'include {}' || return 1
+	fixture_write 'terraform/team-data-science-prod/tier-prod/us-east-1/vpc/terragrunt.hcl' 'include {}' || return 1
+	fixture_write 'terraform/team-abuse-ops-restricted-prod/tier-prod/us-east-1/restricted-archive/terragrunt.hcl' 'include {}' || return 1
+	fixture_write 'terraform/team-l[a]b*#/tier-prod/us-east-1/widget/terragrunt.hcl' 'include {}' || return 1
+	fixture_write 'terraform/team-geo-core-prod/tier-prod/us-east-1/poster-gallery/terragrunt.hcl' 'include {}' || return 1
+	fixture_write 'terraform/org_iam/terragrunt.hcl' 'locals {}' || return 1
+	fixture_write 'terraform/org_iam/roles/terragrunt.hcl' 'include {}' || return 1
+	fixture_write 'terraform/modules/aws/app-config/main.tf' 'variable "x" {}' || return 1
 	fixture_write 'modules/apt/README.md' '# apt' || return 1
-	fixture_write 'mesos/services/routemaster/service.conf' 'name = routemaster' || return 1
-	for u in kube-prometheus-stack external-dns active thanos thanos-legacy; do
+	fixture_write 'nomad/services/postmaster/service.conf' 'name = postmaster' || return 1
+	for u in kube-pulse-stack external-api active tracer tracer-legacy; do
 		fixture_write "kubernetes/values/$u/values.yaml" "image: $u" || return 1
 	done
-	for u in kube-prometheus-stack grafana grafana-dashboards; do
+	for u in kube-pulse-stack uptime uptime-checks; do
 		fixture_write "kubernetes/services/monitoring/$u.yaml" 'kind: Application' || return 1
 	done
-	for u in external-dns active; do
+	for u in external-api active; do
 		fixture_write "kubernetes/services/infrastructure/$u.yaml" 'kind: Application' || return 1
 	done
 	fixture_write 'sandbox/abg/README.md' '# abg' || return 1
@@ -486,8 +487,8 @@ match_fixture() {
 	fixture_commit 'match fixture' || return 1
 	fixture_config \
 		'hop_preset helm terraform-modules dir' \
-		"hop_kind tg --default --marker terragrunt.hcl --under terraform --layout 'scope,env,region,name...' --layout 'scope,name...' --trim 'scope:acct-,env:env-' --preview 'main.tf,*.tf,terragrunt.hcl,README.md' --desc 'terragrunt units'" \
-		"hop_kind mesos --default --dirs mesos/services --scope-literal - --preview service.conf --desc 'mesos services'" \
+		"hop_kind tg --default --marker terragrunt.hcl --under terraform --layout 'scope,env,region,name...' --layout 'scope,name...' --trim 'scope:team-,env:tier-' --preview 'main.tf,*.tf,terragrunt.hcl,README.md' --desc 'terragrunt units'" \
+		"hop_kind nomad --default --dirs nomad/services --scope-literal - --preview service.conf --desc 'nomad services'" \
 		"hop_kind sbx --default --dirs sandbox --desc 'sandbox dirs'" || return 1
 	REPLY=$d
 	return 0

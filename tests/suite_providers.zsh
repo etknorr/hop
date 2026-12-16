@@ -748,9 +748,9 @@ assert_eq $'\e[2mt/vpc/\e[0m' "$out"
 t '_hop_row: f makes the preview the target, so rel is that file with no trailing /'
 out=$(hop_probe 'setopt extended_glob
 typeset _hop_gen_root=/r
-_hop_row_split "$(_hop_row helm k - - grafana /r/k/mon /r/k/mon/grafana.yaml f)"
+_hop_row_split "$(_hop_row helm k - - uptime /r/k/mon /r/k/mon/uptime.yaml f)"
 print -r -- "${reply[2]}|${reply[3]}|${reply[4]//$'"'\e['"'[0-9;]#m/}"')
-assert_eq '/r/k/mon|/r/k/mon/grafana.yaml|k/mon/grafana.yaml' "$out" 'the cd target stays the parent dir'
+assert_eq '/r/k/mon|/r/k/mon/uptime.yaml|k/mon/uptime.yaml' "$out" 'the cd target stays the parent dir'
 
 t '_hop_row: the root itself is ./, and a dir that merely shares the prefix is not under it'
 out=$(hop_probe 'setopt extended_glob
@@ -764,9 +764,9 @@ assert_eq './|/rx/' "$out" '/rx is not inside /r, so it has no root-relative for
 t '_hop_row: with no root, rel is the ~ form, as the ws and repo pickers need'
 out=$(hop_probe 'setopt extended_glob
 HOME=/h
-_hop_row_split "$(_hop_row repo - - - conf /h/strava/conf /h/strava/conf/README.md)"
+_hop_row_split "$(_hop_row repo - - - conf /h/work/conf /h/work/conf/README.md)"
 print -r -- "${reply[4]//$'"'\e['"'[0-9;]#m/}"')
-assert_eq '~/strava/conf/' "$out" 'an absolute rel would let a home dir component match every query'
+assert_eq '~/work/conf/' "$out" 'an absolute rel would let a home dir component match every query'
 
 t '_hop_provider_repo: rel is the ~ form even inside a generate, so -R matches by it'
 typeset RP_DIR=$REPO
