@@ -50,7 +50,7 @@ for jump in $jumps; do
 	d=$out/vim$vim/$jump
 	mkdir -p "$d"
 	t0=$(now)
-	zclean HOP_VIM="$vim" zsh -f "$here/resolve_dump.zsh" "$hopdir" "$root" "$d" "$jump" "$repo" || exit 98
+	zclean HOP_VIM="$vim" HOP_PARITY_QUERIES="${HOP_PARITY_QUERIES:-}" HOP_PARITY_V03="${HOP_PARITY_V03:-}" HOP_PARITY_AWAY="${HOP_PARITY_AWAY:-}" zsh -f "$here/resolve_dump.zsh" "$hopdir" "$root" "$d" "$jump" "$repo" || exit 98
 	tz=$(echo "$(now) - $t0" | bc)
 	for set in names pref3 scope+env name+env nonsense corpus typo relaxed; do
 		t1=$(now)

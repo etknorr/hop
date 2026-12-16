@@ -53,7 +53,7 @@ stats() {
 	sort -n | awk '{ v[NR] = $1 } END { if (!NR) { print "0 - -"; exit } printf "%d %.1f %.1f\n", NR, v[int((NR + 1) / 2)], v[int(NR * 0.9 + 0.999)] }'
 }
 
-zclean zsh -f "$here/sets.zsh" "$hophome" "$root" "$out" stress || exit 98
+zclean HOP_PARITY_QUERIES="${HOP_PARITY_QUERIES:-}" HOP_PARITY_V03="${HOP_PARITY_V03:-}" HOP_PARITY_AWAY="${HOP_PARITY_AWAY:-}" zsh -f "$here/sets.zsh" "$hophome" "$root" "$out" stress || exit 98
 
 echo "== enumeration (median of $runs, ms)"
 printf '%-8s %6s %9s %9s %9s\n' set rows go zsh zsh-fresh

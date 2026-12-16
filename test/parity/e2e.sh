@@ -51,7 +51,7 @@ detached() {
 
 now() { perl -MTime::HiRes=time -e 'printf "%.3f", time'; }
 
-clean HOP_HISTFILE=/dev/null HOP_CONFIG="$zshcfg" zsh -f "$here/sets.zsh" "$hophome" "$root" "$out" || exit 98
+clean HOP_HISTFILE=/dev/null HOP_CONFIG="$zshcfg" HOP_PARITY_V03="${HOP_PARITY_V03:-}" HOP_PARITY_AWAY="${HOP_PARITY_AWAY:-}" zsh -f "$here/sets.zsh" "$hophome" "$root" "$out" || exit 98
 for set in $sets; do
 	from=
 	[ "$set" = away ] && from=$HOME
