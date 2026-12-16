@@ -131,15 +131,15 @@ func TestNotARepo(t *testing.T) {
 func TestColumns(t *testing.T) {
 	k := &config.Kind{
 		Layouts: []string{"scope,name...", "scope,env,region,name..."},
-		Trim:    []config.TrimSpec{{Col: "scope", Prefix: "team-"}, {Col: "scope", Prefix: "a"}, {Col: "env", Prefix: "env-"}},
+		Trim:    []config.TrimSpec{{Col: "scope", Prefix: "team-"}, {Col: "scope", Prefix: "a"}, {Col: "env", Prefix: "tier-"}},
 	}
 	cases := []struct {
 		path string
 		want cols
 		ok   bool
 	}{
-		{"team-ab/name169/us-east-1/vpc", cols{"b", "prod", "us-east-1", "vpc"}, true},
-		{"team-ab/name169/us-east-1/rbac/reader", cols{"b", "prod", "us-east-1", "rbac/reader"}, true},
+		{"team-ab/tier-prod/us-east-1/vpc", cols{"b", "prod", "us-east-1", "vpc"}, true},
+		{"team-ab/tier-prod/us-east-1/rbac/reader", cols{"b", "prod", "us-east-1", "rbac/reader"}, true},
 		{"team-x/policies", cols{"x", "-", "-", "policies"}, true},
 		{"lonely", cols{}, false},
 	}

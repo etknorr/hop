@@ -15,8 +15,8 @@ func unclipRows() []struct{ row, want string } {
 		return rows.List([]rows.Row{rows.New("helm", scope, "prod", "-", name, dir, preview, file)}, "/r", &w)[0]
 	}
 	return []struct{ row, want string }{
-		{mk("monitoring/name020", "-", "/r/k/monitoring", "/r/k/monitoring/name020.yaml", true), "monitoring/name020"},
-		{mk("name005", "-", "/r/t/name169/name005", "", false), "name005"},
+		{mk("monitoring/service-alert-rulesets", "-", "/r/k/monitoring", "/r/k/monitoring/service-alert-rulesets.yaml", true), "monitoring/service-alert-rulesets"},
+		{mk("web-server-demo-safe-to-remove", "-", "/r/t/tier-prod/web-server-demo-safe-to-remove", "", false), "web-server-demo-safe-to-remove"},
 		{mk("name-read-from-a-file-elsewhere", "-", "/r/t/other", "", false), ""},
 		{mk("short", "-", "/r/t/short", "", false), ""},
 		{mk("clipped-name-and-scope", "a-long-scope-name", "/r/t/clipped-name-and-scope", "", false), ""},

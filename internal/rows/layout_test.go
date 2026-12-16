@@ -31,14 +31,14 @@ func layoutLists() [][][]string {
 		capped,
 		{
 			{"repo", "-", "-", "-", "hop", "/r/hop", "/r/hop/README.md"},
-			{"repo", "-", "-", "-", "name030.retired-2026-09-14", "/r/pc", "/r/pc"},
+			{"repo", "-", "-", "-", "platform-monorepo-orig.retired-2026-09-14", "/r/pc", "/r/pc"},
 		},
 		{
 			{"ws", "~/src", "3 repos", "-", "src", "/w/src", "/w/src"},
 			{"d", "sc\x1fope", "dev", "eu-central-1-extra-long", "ééééé-ééééé-ééééé-ééééé-ééééé-ééééé-é", "/r/e", ""},
 		},
 		{
-			{"dir", "terraform", "-", "-", "name012-and-then-some", "/r/terraform/acct", "/r/terraform/acct"},
+			{"dir", "terraform", "-", "-", "team-payments-svcs-prod-and-then-some", "/r/terraform/team", "/r/terraform/team"},
 			{"dir", "-", "-", "-", "terraform", "/r/terraform", "/r/terraform"},
 		},
 	}

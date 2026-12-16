@@ -34,14 +34,14 @@ default = true
 marker = 'terragrunt.hcl'
 under = 'terraform'
 layout = ['scope,env,region,name...', 'scope,name...']
-trim = { scope = 'team-', env = 'env-' }
+trim = { scope = 'team-', env = 'tier-' }
 preview = ['main.tf', '*.tf', 'terragrunt.hcl', 'README.md']
 
 [[kind]]
-name = 'name262'
-desc = 'name262 services'
+name = 'nomad'
+desc = 'nomad services'
 default = true
-dirs = ['name262/services']
+dirs = ['nomad/services']
 scope = '-'
 preview = ['service.conf']
 
@@ -218,8 +218,8 @@ const normal = `NORMAL  j/k move`
 // TestPickerModal is the modal layer under a real fzf: NORMAL movement, SEARCH, esc's meanings, the menu and the overlay.
 func TestPickerModal(t *testing.T) {
 	p := newPicker(t)
-	raster := p.root + "/terraform/name025/name169/us-east-1/name064"
-	rasterPv := `name064/terragrunt\.hcl`
+	atlas := p.root + "/terraform/team-geo-core-prod/tier-prod/us-east-1/atlas-catalog"
+	atlasPv := `atlas-catalog/terragrunt\.hcl`
 	first, second := p.list[0], p.list[1]
 	for _, sh := range pickerShells(t) {
 		t.Run(filepath.Base(sh), func(t *testing.T) {
@@ -227,8 +227,8 @@ func TestPickerModal(t *testing.T) {
 			if o := p.run(t, s, normal, steps(waitFor(p.rel(first)), "jjk", waitFor(p.rel(second)), "\r")); o.rc != 0 || o.cd != p.dir(second) {
 				t.Errorf("j j k then enter: rc %d cd %q, want %q", o.rc, o.cd, p.dir(second))
 			}
-			if o := p.run(t, s, normal, steps("/", waitFor(`SEARCH  type to filter`), "raster", waitFor(rasterPv), "\r")); o.rc != 0 || o.cd != raster {
-				t.Errorf("/ then raster then enter: rc %d cd %q", o.rc, o.cd)
+			if o := p.run(t, s, normal, steps("/", waitFor(`SEARCH  type to filter`), "atlas", waitFor(atlasPv), "\r")); o.rc != 0 || o.cd != atlas {
+				t.Errorf("/ then atlas then enter: rc %d cd %q", o.rc, o.cd)
 			}
 			if o := p.run(t, s, normal, steps(waitFor(p.rel(first)), "\x1b")); o.rc != 0 || o.cd != "" {
 				t.Errorf("esc on an empty query exits 0 with no cd: rc %d cd %q", o.rc, o.cd)
@@ -240,14 +240,14 @@ func TestPickerModal(t *testing.T) {
 	}
 	s := spec{}
 
-	two, err := (&match.FZF{Bin: mustLook(t, "fzf")}).Filter("secrets", p.list)
+	two, err := (&match.FZF{Bin: mustLook(t, "fzf")}).Filter("payouts", p.list)
 	if err != nil || len(two) < 2 {
-		t.Fatalf("the fixture has two secrets rows: %v %v", two, err)
+		t.Fatalf("the fixture has two payouts rows: %v %v", two, err)
 	}
-	if o := p.run(t, s, normal, steps("/secrets", waitFor(p.rel(two[0])), "\x1b", waitFor(normal), "j", waitFor(p.rel(two[1])), "\r")); o.rc != 0 || o.cd != p.dir(two[1]) {
+	if o := p.run(t, s, normal, steps("/payouts", waitFor(p.rel(two[0])), "\x1b", waitFor(normal), "j", waitFor(p.rel(two[1])), "\r")); o.rc != 0 || o.cd != p.dir(two[1]) {
 		t.Errorf("esc keeps the query, so j walks the filtered rows: rc %d cd %q, want %q", o.rc, o.cd, p.dir(two[1]))
 	}
-	if o := p.run(t, s, normal, steps("/secrets", waitFor(p.rel(two[0])), "\x1b", waitFor(normal), "\x1b", waitFor(p.rel(first)), "\r")); o.rc != 0 || o.cd != p.dir(first) {
+	if o := p.run(t, s, normal, steps("/payouts", waitFor(p.rel(two[0])), "\x1b", waitFor(normal), "\x1b", waitFor(p.rel(first)), "\r")); o.rc != 0 || o.cd != p.dir(first) {
 		t.Errorf("esc esc restores every row: rc %d cd %q, want %q", o.rc, o.cd, p.dir(first))
 	}
 	if o := p.run(t, s, normal, steps(waitFor(p.rel(first)), "/zzqx", 400*time.Millisecond, "\x1b", waitFor(normal), "\x1b", waitFor(p.rel(first)), "\r")); o.rc != 0 || o.cd != p.dir(first) {
@@ -256,7 +256,7 @@ func TestPickerModal(t *testing.T) {
 
 	view := `VIEW  enter switch  esc back`
 	sbx := p.root + "/sandbox/abg"
-	if o := p.run(t, s, normal, steps("/raster", waitFor(rasterPv), "\x1b", waitFor(normal), ":", waitFor(view), "/sbx", waitFor(`sbx\s+2\s+sandbox dirs`), "\r",
+	if o := p.run(t, s, normal, steps("/atlas", waitFor(atlasPv), "\x1b", waitFor(normal), ":", waitFor(view), "/sbx", waitFor(`sbx\s+2\s+sandbox dirs`), "\r",
 		waitFor(normal), waitFor(`sandbox/abg`), "\r")); o.rc != 0 || o.cd != sbx {
 		t.Errorf(": clears the query, / filters the menu, enter switches the view: rc %d cd %q", o.rc, o.cd)
 	}
@@ -270,7 +270,7 @@ func TestPickerModal(t *testing.T) {
 	if o := p.run(t, s, normal, steps(waitFor(p.rel(first)), "?", waitFor(`hop keys[\s\S]*switch view, enter picks`), "j", waitFor(p.rel(second)), "\x1b")); o.rc != 0 {
 		t.Errorf("? opens the overlay and j closes it: rc %d", o.rc)
 	}
-	if o := p.run(t, spec{args: []string{"raster", "zzqx"}}, `ignored: zzqx[\s\S]*SEARCH`, steps(waitFor(rasterPv), "\r")); o.rc != 0 || o.cd != raster {
+	if o := p.run(t, spec{args: []string{"atlas", "zzqx"}}, `ignored: zzqx[\s\S]*SEARCH`, steps(waitFor(atlasPv), "\r")); o.rc != 0 || o.cd != atlas {
 		t.Errorf("a relaxed pick opens ordered in SEARCH with its note: rc %d cd %q", o.rc, o.cd)
 	}
 }
@@ -278,11 +278,11 @@ func TestPickerModal(t *testing.T) {
 // TestPickerVerbs is each NORMAL letter verb against stub code, gh, editor and clipboard, from a row picked by a query.
 func TestPickerVerbs(t *testing.T) {
 	p := newPicker(t)
-	raster := p.root + "/terraform/name025/name169/us-east-1/name064"
-	hcl := raster + "/terragrunt.hcl"
+	atlas := p.root + "/terraform/team-geo-core-prod/tier-prod/us-east-1/atlas-catalog"
+	hcl := atlas + "/terragrunt.hcl"
 	code := []string{"HOP_CODE=" + filepath.Join(p.stub, "code")}
 	at := func(key string) func(*ptytest.Term) bool {
-		return steps("/raster", waitFor(`name064/terragrunt\.hcl`), "\x1b", waitFor(normal), key)
+		return steps("/atlas", waitFor(`atlas-catalog/terragrunt\.hcl`), "\x1b", waitFor(normal), key)
 	}
 	for _, c := range []struct {
 		key  string
@@ -290,21 +290,21 @@ func TestPickerVerbs(t *testing.T) {
 		want func(outcome) bool
 	}{
 		{"o", code, func(o outcome) bool { return o.code == "code -r "+hcl && o.cd == "" }},
-		{"O", code, func(o outcome) bool { return o.code == "code -n "+raster && o.cd == "" }},
+		{"O", code, func(o outcome) bool { return o.code == "code -n "+atlas && o.cd == "" }},
 		{"e", nil, func(o outcome) bool { return o.ed == "ed "+hcl && o.cd == "" }},
-		{"y", nil, func(o outcome) bool { return o.clip == raster && strings.Contains(o.out, "hop: copied "+raster) }},
+		{"y", nil, func(o outcome) bool { return o.clip == atlas && strings.Contains(o.out, "hop: copied "+atlas) }},
 		{"Y", nil, func(o outcome) bool { return o.clip == hcl }},
 		{"b", nil, func(o outcome) bool {
-			return o.gh == "gh "+p.root+" browse -- terraform/name025/name169/us-east-1/name064"
+			return o.gh == "gh "+p.root+" browse -- terraform/team-geo-core-prod/tier-prod/us-east-1/atlas-catalog"
 		}},
-		{"c", append([]string{"HOP_ACTION=open"}, code...), func(o outcome) bool { return o.cd == raster && o.code == "" }},
-		{"\r", append([]string{"HOP_ACTION=open"}, code...), func(o outcome) bool { return o.cd == "" && o.code == "code -n "+raster }},
+		{"c", append([]string{"HOP_ACTION=open"}, code...), func(o outcome) bool { return o.cd == atlas && o.code == "" }},
+		{"\r", append([]string{"HOP_ACTION=open"}, code...), func(o outcome) bool { return o.cd == "" && o.code == "code -n "+atlas }},
 	} {
 		if o := p.run(t, spec{env: c.env}, normal, at(c.key)); o.rc != 0 || !c.want(o) {
 			t.Errorf("%q: rc %d cd %q code %q gh %q ed %q clip %q", c.key, o.rc, o.cd, o.code, o.gh, o.ed, o.clip)
 		}
 	}
-	if o := p.run(t, spec{env: []string{"HOP_VIM=0"}}, `hop ▸[\s\S]*M-a all`, steps("raster", waitFor(`name064/terragrunt\.hcl`), "\x19")); o.rc != 0 || o.clip != raster {
+	if o := p.run(t, spec{env: []string{"HOP_VIM=0"}}, `hop ▸[\s\S]*M-a all`, steps("atlas", waitFor(`atlas-catalog/terragrunt\.hcl`), "\x19")); o.rc != 0 || o.clip != atlas {
 		t.Errorf("HOP_VIM=0: letters type and ctrl-y copies: rc %d clip %q", o.rc, o.clip)
 	}
 	abg := p.root + "/sandbox/alpha-beta-gamma"

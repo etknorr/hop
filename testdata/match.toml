@@ -58,14 +58,14 @@ default = true
 marker = 'terragrunt.hcl'
 under = 'terraform'
 layout = ['scope,env,region,name...', 'scope,name...']
-trim = { scope = 'team-', env = 'env-' }
+trim = { scope = 'team-', env = 'tier-' }
 preview = ['main.tf', '*.tf', 'terragrunt.hcl', 'README.md']
 
 [[kind]]
-name = 'name262'
-desc = 'name262 services'
+name = 'nomad'
+desc = 'nomad services'
 default = true
-dirs = ['name262/services']
+dirs = ['nomad/services']
 scope = '-'
 preview = ['service.conf']
 

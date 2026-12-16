@@ -23,8 +23,8 @@ import (
 var update = flag.Bool("update", false, "rewrite testdata/golden/resolve.tsv from zsh hop's _hop_resolve")
 
 const (
-	SP = "terraform/name012"
-	IP = "terraform/name042/name169/us-east-1"
+	SP = "terraform/team-payments-svcs-prod"
+	IP = "terraform/team-platform/tier-prod/us-east-1"
 )
 
 func testdata(p string) string { return filepath.Join(testfix.ModuleRoot(), "testdata", p) }
@@ -135,15 +135,15 @@ func nonsense(t *testing.T) []string {
 func cases(t *testing.T) []kase {
 	var ks []kase
 	for _, q := range []string{
-		"terraform/name012", "Terraform/name012",
-		"terraform/name012/name169/us-east-1/vpc", "kubernetes/services/monitoring/grafana.yaml",
-		"./sandbox/abg", "terraform/nope/x", "name012/name169", "curity-tooling-prod/env-pr",
-		"sec-tools-prod", "sec-tools-Prod", "security_tooling_prod", "acct sec prod", "terraform/account-security", "terraform/acount-security",
-		"securty-tooling-prod", "secuirty-tooling-prod", "routemaxter", "rotuemaster", "routemastr", "name116-prod", "externaldns", "securitytoolingprod", "kps", "kpstack", "kubeprom",
-		"vpc", "Vpc", "TG vpc", "tg", "name262", "helm", "kub", "kubernetes", "values", "eks security", "vpc security !staging", "^vpc",
-		"acct sec prd", "stg", "prod_vpc", "trust prod", "security vpc", "infrastructure dev", "data prod", "active infrastructure", "monitoring/grafana", "abg", "zzqx", "zzzz", "vpc zzqx", "thanos",
-		"kps zzqx", "routemaxter kps zzqx", "name116 dev",
-		"'sec-tools-prod", "securty-tooling-prod$", "^terraform/team-securty", "secutiry-tooling-prod",
+		"terraform/team-payments-svcs-prod", "Terraform/TEAM-Payments-Svcs-Prod",
+		"terraform/team-payments-svcs-prod/tier-prod/us-east-1/vpc", "kubernetes/services/monitoring/kibana.yaml",
+		"./sandbox/abg", "terraform/nope/x", "team-payments-svcs-prod/tier-prod", "yments-svcs-prod/tier-pr",
+		"payments-svcs-prod", "Payments-Svcs-Prod", "payments_svcs_prod", "team pay prod", "terraform/services-payments", "terraform/servics-payments",
+		"paymnts-svcs-prod", "paymetns-svcs-prod", "dispatcxer", "dsipatcher", "dispatchr", "dispatcher-prod", "edgerouter", "paymentssvcsprod", "kps", "kpstack", "kubeprom",
+		"vpc", "Vpc", "TG vpc", "tg", "nomad", "helm", "kub", "kubernetes", "values", "eks payments", "vpc payments !staging", "^vpc",
+		"team pay prd", "stg", "prod_vpc", "abuse prod", "payments vpc", "platform dev", "data prod", "lumen platform", "monitoring/kibana", "abg", "zzqx", "zzzz", "vpc zzqx", "jaeger",
+		"kps zzqx", "dispatcxer kps zzqx", "dispatcher dev",
+		"'payments-svcs-prod", "paymnts-svcs-prod$", "^terraform/team-paymnts", "paytenms-svcs-prod",
 	} {
 		ks = append(ks, c(q))
 	}
@@ -156,19 +156,19 @@ func cases(t *testing.T) []kase {
 		c("../", "sandbox/alpha-beta-gamma"),
 		c(".", "terraform"),
 		c("./", "terraform"),
-		c("/name262", "terraform"),
+		c("/nomad", "terraform"),
 		c("modules/", "terraform"),
-		c("name262/services", "terraform"),
-		c("monitoring/grafana", ".", "open"),
-		c("sec-tools-prod", ".", "cd", "unique"),
-		c("eks security", ".", "cd", "unique"),
-		c("eks security", ".", "cd", "never"),
-		c("terraform/name012", ".", "cd", "never"),
-		c("vpc", "terraform/name042", "cd", "auto", "c"),
-		c("infrastructure", "terraform/name042/name169", "cd", "auto", "c"),
-		c("infrastructure", "terraform/name042/name169"),
-		c("team-l[a]b*#/name169"),
-		c("name169", "terraform/team-l[a]b*#", "cd", "auto", "c"),
+		c("nomad/services", "terraform"),
+		c("monitoring/kibana", ".", "open"),
+		c("payments-svcs-prod", ".", "cd", "unique"),
+		c("eks payments", ".", "cd", "unique"),
+		c("eks payments", ".", "cd", "never"),
+		c("terraform/team-payments-svcs-prod", ".", "cd", "never"),
+		c("vpc", "terraform/team-platform", "cd", "auto", "c"),
+		c("platform", "terraform/team-platform/tier-prod", "cd", "auto", "c"),
+		c("platform", "terraform/team-platform/tier-prod"),
+		c("team-l[a]b*#/tier-prod"),
+		c("tier-prod", "terraform/team-l[a]b*#", "cd", "auto", "c"),
 	)
 }
 
@@ -236,8 +236,8 @@ func (f *fix) zshTable(t *testing.T, ks []kase, zsh func(cfg, script string, env
 // noVim is how the goldens were captured; only the T4 hint reads HOP_VIM, and TestLiveZsh runs both ways.
 var noVim = []string{"HOP_VIM=0"}
 
-// byKey indexes a table by its case. resolve.tsv was captured from hop 0.2.0, whose T4 hint names its modal layer's esc.
-// - The binary words it as hop 0.3 does with HOP_VIM=0, so that one hint is read in that wording.
+// byKey indexes a table by its case. resolve.tsv is captured from hop 0.2.0 under HOP_VIM=0.
+// - An older capture's T4 hint named the modal layer's esc, so that one hint is read as HOP_VIM=0 words it.
 func byKey(text string) map[string]string {
 	text = strings.ReplaceAll(text, " (esc clears)\t", " (ctrl-u clears)\t")
 	m := map[string]string{}
@@ -336,39 +336,39 @@ func TestSuiteMatch(t *testing.T) {
 	withQ := func(e exp, q string) exp { e.query = q; return e }
 	withNote := func(e exp, n string) exp { e.note = n; return e }
 	tbl := []exp{
-		jump("jump T0 path", SP+"/", c("terraform/name012")),
-		jump("jump T0 path", SP+"/", c("Terraform/name012")),
-		jump("jump T0 path", SP+"/name169/us-east-1/vpc/", c(SP+"/name169/us-east-1/vpc")),
-		jump("jump T0 path", "kubernetes/services/monitoring/grafana.yaml", c("kubernetes/services/monitoring/grafana.yaml")),
+		jump("jump T0 path", SP+"/", c("terraform/team-payments-svcs-prod")),
+		jump("jump T0 path", SP+"/", c("Terraform/TEAM-Payments-Svcs-Prod")),
+		jump("jump T0 path", SP+"/tier-prod/us-east-1/vpc/", c(SP+"/tier-prod/us-east-1/vpc")),
+		jump("jump T0 path", "kubernetes/services/monitoring/kibana.yaml", c("kubernetes/services/monitoring/kibana.yaml")),
 		jump("jump T0 path", "sandbox/abg/", c("./sandbox/abg")),
 		jump("jump T0 path", "sandbox/abg/", c("../abg", "sandbox/alpha-beta-gamma")),
 		jump("jump T0 path", "sandbox/", c("..", "sandbox/alpha-beta-gamma")),
 		jump("jump T0 path", "sandbox/", c("../", "sandbox/alpha-beta-gamma")),
 		jump("jump T0 path", "terraform/", c(".", "terraform")),
 		jump("jump T0 path", "terraform/", c("./", "terraform")),
-		jump("jump T0 path", "name262/", c("/name262", "terraform")),
+		jump("jump T0 path", "nomad/", c("/nomad", "terraform")),
 		jump("jump T0 path", "terraform/modules/", c("modules/", "terraform")),
-		jump("jump T0 path", "name262/services/", c("name262/services", "terraform")),
+		jump("jump T0 path", "nomad/services/", c("nomad/services", "terraform")),
 
-		jump("jump T1 dir", SP+"/name169/", c("name012/name169")),
-		pick("T1", -1, SP+"/name169/", c("curity-tooling-prod/env-pr")),
-		withNote(jump("jump T1 dir", SP+"/", c("sec-tools-prod")), "hop: sec-tools-prod -> "+SP+"/ (all 3 matches are under it)"),
-		jump("jump T1 dir", SP+"/", c("sec-tools-Prod")),
-		jump("jump T2a dir", SP+"/", c("security_tooling_prod")),
-		pick("T1", 7, SP+"/", c("acct sec prod")),
-		withNote(withQ(pick("T2", 7, SP+"/", c("terraform/account-security")), "terraform account | acct security"), "no exact match for: terraform/account-security (showing: terraform account | acct security)"),
-		withQ(pick("T2", 7, SP+"/", c("terraform/acount-security")), "terraform account | acct security"),
-		withQ(pick("T2", 4, SP+"/", c("securty-tooling-prod")), "security tooling prod"),
-		withQ(pick("T2", 4, SP+"/", c("secuirty-tooling-prod")), "security tooling prod"),
-		pick("T2", 4, SP+"/", c("secutiry-tooling-prod")),
-		withQ(pick("T2", 2, "", c("routemaxter")), "name116"),
-		withQ(pick("T2", 2, "", c("rotuemaster")), "name116"),
-		withQ(pick("T2", 2, "", c("routemastr")), "name116"),
-		withNote(withQ(jump("jump T2a single", IP+"/name116/", c("name116-prod")), "name116 prod"), "hop: name116-prod -> "+IP+"/name116/ (read as: name116 prod)"),
+		jump("jump T1 dir", SP+"/tier-prod/", c("team-payments-svcs-prod/tier-prod")),
+		pick("T1", -1, SP+"/tier-prod/", c("yments-svcs-prod/tier-pr")),
+		withNote(jump("jump T1 dir", SP+"/", c("payments-svcs-prod")), "hop: payments-svcs-prod -> "+SP+"/ (all 3 matches are under it)"),
+		jump("jump T1 dir", SP+"/", c("Payments-Svcs-Prod")),
+		jump("jump T2a dir", SP+"/", c("payments_svcs_prod")),
+		pick("T1", 7, SP+"/", c("team pay prod")),
+		withNote(withQ(pick("T2", 7, SP+"/", c("terraform/services-payments")), "terraform services | svcs payments"), "no exact match for: terraform/services-payments (showing: terraform services | svcs payments)"),
+		withQ(pick("T2", 7, SP+"/", c("terraform/servics-payments")), "terraform services | svcs payments"),
+		withQ(pick("T2", 4, SP+"/", c("paymnts-svcs-prod")), "payments svcs prod"),
+		withQ(pick("T2", 4, SP+"/", c("paymetns-svcs-prod")), "payments svcs prod"),
+		pick("T2", 4, SP+"/", c("paytenms-svcs-prod")),
+		withQ(pick("T2", 2, "", c("dispatcxer")), "dispatcher"),
+		withQ(pick("T2", 2, "", c("dsipatcher")), "dispatcher"),
+		withQ(pick("T2", 2, "", c("dispatchr")), "dispatcher"),
+		withNote(withQ(jump("jump T2a single", IP+"/dispatcher/", c("dispatcher-prod")), "dispatcher prod"), "hop: dispatcher-prod -> "+IP+"/dispatcher/ (read as: dispatcher prod)"),
 		withNote(pick("T2a", 3, "", c("prod_vpc")), "no exact match for: prod_vpc (read as: prod vpc)"),
-		withQ(pick("T2", 2, "kubernetes/values/external-dns/", c("externaldns")), "external dns"),
-		withQ(pick("T2", 4, SP+"/", c("securitytoolingprod")), "security tooling prod"),
-		withQ(pick("T2", 7, SP+"/", c("acct sec prd")), "acct sec prod"),
+		withQ(pick("T2", 2, "kubernetes/values/edge-router/", c("edgerouter")), "edge router"),
+		withQ(pick("T2", 4, SP+"/", c("paymentssvcsprod")), "payments svcs prod"),
+		withQ(pick("T2", 7, SP+"/", c("team pay prd")), "team pay prod"),
 		withQ(pick("T2", -1, "", c("stg")), "staging"),
 		pick("T3", 2, "kubernetes/values/kube-prometheus-stack/", c("kps")),
 		pick("T3", 2, "kubernetes/values/kube-prometheus-stack/", c("kpstack")),
@@ -377,34 +377,34 @@ func TestSuiteMatch(t *testing.T) {
 		pick("T1", 5, "", c("Vpc")),
 		pick("T1", 5, "", c("TG vpc")),
 		pick("T1", -1, "", c("tg")),
-		pick("T1", -1, "", c("name262")),
+		pick("T1", -1, "", c("nomad")),
 		pick("T1", -1, "", c("helm")),
 		pick("T1", -1, "", c("kub")),
 		jump("jump T1 dir", "kubernetes/", c("kubernetes")),
 		jump("jump T1 dir", "kubernetes/values/", c("values")),
-		jump("jump T1 single", SP+"/name169/us-east-1/eks/", c("eks security")),
-		jump("jump T1 single", SP+"/name169/us-east-1/vpc/", c("vpc security !staging")),
+		jump("jump T1 single", SP+"/tier-prod/us-east-1/eks/", c("eks payments")),
+		jump("jump T1 single", SP+"/tier-prod/us-east-1/vpc/", c("vpc payments !staging")),
 		pick("T1", 5, "", c("^vpc")),
-		pick("T1", 3, "", c("'sec-tools-prod")),
-		jump("jump T1 display", "terraform/name042/name203/us-east-1/vpc/", c("infrastructure dev")),
-		pick("T1", 2, "", c("security vpc")),
-		pick("T1", 3, "", c("trust prod")),
+		pick("T1", 3, "", c("'payments-svcs-prod")),
+		jump("jump T1 display", "terraform/team-platform/tier-dev/us-east-1/vpc/", c("platform dev")),
+		pick("T1", 2, "", c("payments vpc")),
+		pick("T1", 3, "", c("abuse prod")),
 		pick("T1", -1, "", c("data prod")),
-		pick("T1", 2, "", c("active infrastructure")),
-		jump("jump T1 onedir", "kubernetes/services/monitoring/", c("monitoring/grafana")),
-		pick("T1", 2, "", c("monitoring/grafana", ".", "open")),
+		pick("T1", 2, "", c("lumen platform")),
+		jump("jump T1 onedir", "kubernetes/services/monitoring/", c("monitoring/kibana")),
+		pick("T1", 2, "", c("monitoring/kibana", ".", "open")),
 		jump("jump T1 single", "sandbox/abg/", c("abg")),
 		withNote(pick("relaxed", 5, "", c("vpc zzqx")), "ignored: zzqx"),
 		withNote(withQ(pick("relaxed", 2, "kubernetes/values/kube-prometheus-stack/", c("kps zzqx")), "kube-prometheus-stack"), "ignored: zzqx"),
-		withNote(withQ(pick("relaxed", 4, "", c("routemaxter kps zzqx")), "name116 | kube-prometheus-stack"), "ignored: zzqx, and one of: routemaxter, kps"),
-		withNote(pick("relaxed", 3, "terraform/name042/name203/us-east-1/vpc/", c("name116 dev")), "ignored: one of: name116, dev"),
-		pick("T1", -1, SP+"/", c("sec-tools-prod", ".", "cd", "unique")),
-		jump("jump T1 single", SP+"/name169/us-east-1/eks/", c("eks security", ".", "cd", "unique")),
-		pick("T1", 1, "", c("eks security", ".", "cd", "never")),
-		pick("T1", 2, "", c("vpc", "terraform/name042", "cd", "auto", "c")),
-		pick("T1", 8, IP+"/", c("infrastructure", "terraform/name042/name169", "cd", "auto", "c")),
-		jump("jump T1 dir", "terraform/team-l[a]b*#/name169/", c("team-l[a]b*#/name169")),
-		jump("jump T1 dir", "terraform/team-l[a]b*#/name169/", c("name169", "terraform/team-l[a]b*#", "cd", "auto", "c")),
+		withNote(withQ(pick("relaxed", 4, "", c("dispatcxer kps zzqx")), "dispatcher | kube-prometheus-stack"), "ignored: zzqx, and one of: dispatcxer, kps"),
+		withNote(pick("relaxed", 3, "terraform/team-platform/tier-dev/us-east-1/vpc/", c("dispatcher dev")), "ignored: one of: dispatcher, dev"),
+		pick("T1", -1, SP+"/", c("payments-svcs-prod", ".", "cd", "unique")),
+		jump("jump T1 single", SP+"/tier-prod/us-east-1/eks/", c("eks payments", ".", "cd", "unique")),
+		pick("T1", 1, "", c("eks payments", ".", "cd", "never")),
+		pick("T1", 2, "", c("vpc", "terraform/team-platform", "cd", "auto", "c")),
+		pick("T1", 8, IP+"/", c("platform", "terraform/team-platform/tier-prod", "cd", "auto", "c")),
+		jump("jump T1 dir", "terraform/team-l[a]b*#/tier-prod/", c("team-l[a]b*#/tier-prod")),
+		jump("jump T1 dir", "terraform/team-l[a]b*#/tier-prod/", c("tier-prod", "terraform/team-l[a]b*#", "cd", "auto", "c")),
 	}
 	for _, e := range tbl {
 		t.Run(e.k.key(), func(t *testing.T) {
@@ -457,14 +457,14 @@ func (f *fix) checkParity(t *testing.T, o out) {
 func TestSuiteMatchDetails(t *testing.T) {
 	f := matchFix(t)
 	t.Run("T0 spells the target the way the disk does", func(t *testing.T) {
-		r := f.get(t, c("Terraform/name012")).res
+		r := f.get(t, c("Terraform/TEAM-Payments-Svcs-Prod")).res
 		if r.Target.Dir != f.root+"/"+SP {
 			t.Errorf("dir %q", r.Target.Dir)
 		}
 	})
 	t.Run("T0 on a file cds to its parent and previews the file", func(t *testing.T) {
-		r := f.get(t, c("kubernetes/services/monitoring/grafana.yaml")).res
-		if r.Target.Dir != f.root+"/kubernetes/services/monitoring" || r.Target.Preview != f.root+"/kubernetes/services/monitoring/grafana.yaml" {
+		r := f.get(t, c("kubernetes/services/monitoring/kibana.yaml")).res
+		if r.Target.Dir != f.root+"/kubernetes/services/monitoring" || r.Target.Preview != f.root+"/kubernetes/services/monitoring/kibana.yaml" {
 			t.Errorf("target %+v", r.Target)
 		}
 	})
@@ -479,39 +479,39 @@ func TestSuiteMatchDetails(t *testing.T) {
 		}
 	})
 	t.Run("a path under never opens the picker", func(t *testing.T) {
-		if r := f.get(t, c("terraform/name012", ".", "cd", "never")).res; r.Verdict != "pick" {
+		if r := f.get(t, c("terraform/team-payments-svcs-prod", ".", "cd", "never")).res; r.Verdict != "pick" {
 			t.Errorf("verdict %s", r.Verdict)
 		}
 	})
 	t.Run("a rewritten jump says what it read", func(t *testing.T) {
-		if r := f.get(t, c("security_tooling_prod")).res; !strings.Contains(r.Note, "(read as: security tooling prod)") {
+		if r := f.get(t, c("payments_svcs_prod")).res; !strings.Contains(r.Note, "(read as: payments svcs prod)") {
 			t.Errorf("note %q", r.Note)
 		}
 	})
-	t.Run("acct sec prod injects the account dir, then its own units", func(t *testing.T) {
-		r := f.get(t, c("acct sec prod")).res
+	t.Run("team pay prod injects the team dir, then its own units", func(t *testing.T) {
+		r := f.get(t, c("team pay prod")).res
 		if r.Inj != 1 {
 			t.Fatalf("inj %d", r.Inj)
 		}
 		for _, rel := range relsOf(r.Rows[1:4]) {
 			if !strings.HasPrefix(rel, SP+"/") {
-				t.Errorf("rows 2-4 must be under the account dir: %v", relsOf(r.Rows[:4]))
+				t.Errorf("rows 2-4 must be under the team dir: %v", relsOf(r.Rows[:4]))
 			}
 		}
 	})
-	t.Run("row 2 of the T2 rewrite is the staging account dir", func(t *testing.T) {
-		r := f.get(t, c("terraform/account-security")).res
-		if got := RelOf(r.Rows[1]); got != "terraform/name007/" {
+	t.Run("row 2 of the T2 rewrite is the staging team dir", func(t *testing.T) {
+		r := f.get(t, c("terraform/services-payments")).res
+		if got := RelOf(r.Rows[1]); got != "terraform/team-payments-svcs-staging/" {
 			t.Errorf("row 2 %q", got)
 		}
 	})
 	t.Run("an operator query synthesises nothing", func(t *testing.T) {
-		for _, q := range []string{"^vpc", "'sec-tools-prod"} {
+		for _, q := range []string{"^vpc", "'payments-svcs-prod"} {
 			if r := f.get(t, c(q)).res; r.Inj != 0 {
 				t.Errorf("%s: inj %d", q, r.Inj)
 			}
 		}
-		for _, q := range []string{"securty-tooling-prod$", "^terraform/team-securty"} {
+		for _, q := range []string{"paymnts-svcs-prod$", "^terraform/team-paymnts"} {
 			if r := f.get(t, c(q)).res; r.Verdict+" "+r.Tier != "none T4" {
 				t.Errorf("%s: %s %s", q, r.Verdict, r.Tier)
 			}
@@ -531,12 +531,12 @@ func TestSuiteMatchDetails(t *testing.T) {
 		}
 	})
 	t.Run("an ancestor holding one word alone is never injected", func(t *testing.T) {
-		if r := f.get(t, c("name116 dev")).res; r.Inj != 0 {
+		if r := f.get(t, c("dispatcher dev")).res; r.Inj != 0 {
 			t.Errorf("inj %d", r.Inj)
 		}
 	})
 	t.Run("-c keeps every candidate and ancestor inside pwd", func(t *testing.T) {
-		for _, k := range []kase{c("vpc", "terraform/name042", "cd", "auto", "c"), c("infrastructure", "terraform/name042/name169", "cd", "auto", "c")} {
+		for _, k := range []kase{c("vpc", "terraform/team-platform", "cd", "auto", "c"), c("platform", "terraform/team-platform/tier-prod", "cd", "auto", "c")} {
 			r := f.get(t, k).res
 			if len(r.Rows) == 0 {
 				t.Fatalf("%s: no candidates", k.q)
@@ -547,13 +547,13 @@ func TestSuiteMatchDetails(t *testing.T) {
 				}
 			}
 		}
-		r := f.get(t, c("infrastructure", "terraform/name042/name169")).res
-		if !slices.Contains(relsOf(r.Rows), "terraform/name042/") {
-			t.Errorf("control: without -c the account dir above pwd is offered: %v", relsOf(r.Rows))
+		r := f.get(t, c("platform", "terraform/team-platform/tier-prod")).res
+		if !slices.Contains(relsOf(r.Rows), "terraform/team-platform/") {
+			t.Errorf("control: without -c the team dir above pwd is offered: %v", relsOf(r.Rows))
 		}
 	})
 	t.Run("the env dir under a -c dir named with [ ] * # is the injected ancestor", func(t *testing.T) {
-		if r := f.get(t, c("name169", "terraform/team-l[a]b*#", "cd", "auto", "c")).res; r.Inj != 1 {
+		if r := f.get(t, c("tier-prod", "terraform/team-l[a]b*#", "cd", "auto", "c")).res; r.Inj != 1 {
 			t.Errorf("inj %d", r.Inj)
 		}
 	})
@@ -573,13 +573,13 @@ func TestSuiteMatchDetails(t *testing.T) {
 		}
 	})
 	t.Run("an injected dir previews its README, and a dir with none previews itself", func(t *testing.T) {
-		r := f.get(t, c("terraform/account-security")).res
+		r := f.get(t, c("terraform/services-payments")).res
 		var got []string
 		for _, row := range r.Rows[:r.Inj] {
 			ft := Fields(row)
 			got = append(got, ft.Rel+" "+strings.TrimPrefix(ft.Preview, f.root+"/"))
 		}
-		for _, w := range []string{"terraform/name007/ terraform/name007/README.md", SP + "/ " + SP} {
+		for _, w := range []string{"terraform/team-payments-svcs-staging/ terraform/team-payments-svcs-staging/README.md", SP + "/ " + SP} {
 			if !slices.Contains(got, w) {
 				t.Errorf("missing %q in %v", w, got)
 			}
@@ -601,7 +601,7 @@ func TestSuiteMatchDetails(t *testing.T) {
 		}
 	})
 	t.Run("an injected row keeps its colour", func(t *testing.T) {
-		r := f.get(t, c("acct sec prod")).res
+		r := f.get(t, c("team pay prod")).res
 		if !strings.Contains(r.Rows[0], rows.CDim+SP+"/"+rows.Off) {
 			t.Errorf("row 1 %q", r.Rows[0])
 		}
@@ -613,25 +613,25 @@ func TestKindWordGuard(t *testing.T) {
 	f := matchFix(t)
 	var stderr bytes.Buffer
 	var rs []string
-	for _, r := range kinds.Generate(f.cfg, f.root, []string{"dir", "name262"}, &stderr) {
+	for _, r := range kinds.Generate(f.cfg, f.root, []string{"dir", "nomad"}, &stderr) {
 		rs = append(rs, rows.Render(r, f.root))
 	}
-	res := (&Resolver{Match: f.fzf, Root: f.root, Action: "cd", Jump: "auto", Kinds: f.cfg.AllKinds()}).Resolve("name262", rs)
-	if got := res.Verdict + " " + strings.Join(relsOf(res.Rows), ","); got != "pick name262/,name262/services/name116/" {
+	res := (&Resolver{Match: f.fzf, Root: f.root, Action: "cd", Jump: "auto", Kinds: f.cfg.AllKinds()}).Resolve("nomad", rs)
+	if got := res.Verdict + " " + strings.Join(relsOf(res.Rows), ","); got != "pick nomad/,nomad/services/dispatcher/" {
 		t.Errorf("got %q", got)
 	}
-	res = (&Resolver{Match: f.fzf, Root: f.root, Action: "cd", Jump: "auto"}).Resolve("name262", rs)
+	res = (&Resolver{Match: f.fzf, Root: f.root, Action: "cd", Jump: "auto"}).Resolve("nomad", rs)
 	if res.Verdict != "jump" || res.Rule != "dir" {
-		t.Errorf("control: with no kind words, name262 is a J2 jump; got %s %s", res.Verdict, res.Rule)
+		t.Errorf("control: with no kind words, nomad is a J2 jump; got %s %s", res.Verdict, res.Rule)
 	}
 }
 
 // TestMRU is suite_match's MT_MRU: history decides same-name ties, never turns a pick into a jump, and never beats an exact name.
 func TestMRU(t *testing.T) {
 	f := matchFix(t)
-	ranked := mru.Rank(f.all, []string{f.root + "/" + IP + "/vpc", f.root + "/kubernetes/values/name095"})
+	ranked := mru.Rank(f.all, []string{f.root + "/" + IP + "/vpc", f.root + "/kubernetes/values/jaeger-legacy"})
 	r := &Resolver{Match: f.fzf, Root: f.root, Action: "cd", Jump: "auto", Kinds: f.cfg.AllKinds()}
-	for q, want := range map[string]string{"vpc": IP + "/vpc/", "thanos": "kubernetes/values/thanos/"} {
+	for q, want := range map[string]string{"vpc": IP + "/vpc/", "jaeger": "kubernetes/values/jaeger/"} {
 		res := r.Resolve(q, ranked)
 		if res.Verdict != "pick" || RelOf(res.Rows[0]) != want {
 			t.Errorf("%s: %s first %q, want pick %q", q, res.Verdict, RelOf(res.Rows[0]), want)
@@ -657,7 +657,7 @@ func TestApproxMax(t *testing.T) {
 		big[i] = rows.Render(rows.New("dir", "-", "-", "-", "n"+strconv.Itoa(i), "/r/d"+strconv.Itoa(i), "", false), "/r")
 	}
 	f := matchFix(t)
-	res := (&Resolver{Match: f.fzf, Root: "/r", Action: "cd", Jump: "auto"}).Resolve("securty", big)
+	res := (&Resolver{Match: f.fzf, Root: "/r", Action: "cd", Jump: "auto"}).Resolve("paymnts", big)
 	if res.Tier != "T4" || res.Note != "typo matching skipped above 6000 rows" {
 		t.Errorf("%s %q", res.Tier, res.Note)
 	}

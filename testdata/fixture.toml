@@ -61,7 +61,7 @@ default = true
 marker = 'terragrunt.hcl'
 under = 'infra'
 layout = ['scope,env,region,name...', 'scope,name...']
-trim = { scope = ['team-', 'a'], env = 'env-' }
+trim = { scope = ['team-', 'a'], env = 'tier-' }
 preview = ['main.tf', '*.tf', 'terragrunt.hcl']
 preview_skip = ['provider_*.tf']
 

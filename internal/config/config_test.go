@@ -244,7 +244,7 @@ func TestExtendAndRedeclare(t *testing.T) {
 [[kind]]
 name = 'tg'
 extend = true
-trim = { scope = 'team-', env = ['env-', 'e-'] }
+trim = { scope = 'team-', env = ['tier-', 't-'] }
 
 [[kind]]
 name = 'mine'
@@ -266,7 +266,7 @@ marker = 'Makefile'
 	if strings.Join(tg.Marker, ",") != "terragrunt.hcl" || tg.MinDepth != 1 || !tg.Default {
 		t.Errorf("extend must keep the preset's keys: %+v", tg)
 	}
-	want := []TrimSpec{{"scope", "team-"}, {"env", "env-"}, {"env", "e-"}}
+	want := []TrimSpec{{"scope", "team-"}, {"env", "tier-"}, {"env", "t-"}}
 	if len(tg.Trim) != 3 || tg.Trim[0] != want[0] || tg.Trim[1] != want[1] || tg.Trim[2] != want[2] {
 		t.Errorf("trim = %v", tg.Trim)
 	}

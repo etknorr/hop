@@ -42,15 +42,15 @@ func newE2E(t *testing.T) *e2e {
 	if err := testfix.BuildMatch(e.root); err != nil {
 		t.Fatal(err)
 	}
-	for _, r := range []string{"name248/configuration", "name248/hop", "personal/notes", "personal/configuration-old", "personal/hop", "lit/deep"} {
+	for _, r := range []string{"acme/monorepo", "acme/hop", "personal/notes", "personal/monorepo-old", "personal/hop", "lit/deep"} {
 		p := filepath.Join(e.home, r)
 		os.MkdirAll(p, 0o755)
 		if !strings.HasPrefix(r, "lit") {
 			exec.Command("git", "-C", p, "init", "-q", "-b", "main").Run()
 		}
 	}
-	e.ws = "name248-ws=" + e.home + "/name248:personal-ws=" + e.home + "/personal"
-	e.seed = []byte(e.root + "/terraform/name042/name169/us-east-1/vpc\n" + e.root + "/kubernetes/values/name095\n" + e.root + "/gone\n")
+	e.ws = "acme-ws=" + e.home + "/acme:personal-ws=" + e.home + "/personal"
+	e.seed = []byte(e.root + "/terraform/team-platform/tier-prod/us-east-1/vpc\n" + e.root + "/kubernetes/values/jaeger-legacy\n" + e.root + "/gone\n")
 	return e
 }
 
@@ -139,9 +139,9 @@ func TestHeadlessAgainstHop03(t *testing.T) {
 	e := newE2E(t)
 	e.hophome = home
 	origin := map[string]string{
-		"name248/configuration":       "git@github.com:name248/configuration.git",
-		"personal/configuration-old": "https://github.com/name248/configuration",
-		"name248/hop":                 "git@github.com:etknorr/hop.git",
+		"acme/monorepo":       "git@github.com:acme/monorepo.git",
+		"personal/monorepo-old": "https://github.com/Acme/monorepo",
+		"acme/hop":                 "git@github.com:etknorr/hop.git",
 		"personal/hop":               "git@github.com:someone/hop.git",
 	}
 	for r, u := range origin {
@@ -153,34 +153,34 @@ func TestHeadlessAgainstHop03(t *testing.T) {
 		}
 		os.MkdirAll(filepath.Join(p, sub), 0o755)
 	}
-	exec.Command("git", "-C", filepath.Join(e.home, "personal/configuration-old"), "checkout", "-q", "-b", "feature").Run()
+	exec.Command("git", "-C", filepath.Join(e.home, "personal/monorepo-old"), "checkout", "-q", "-b", "feature").Run()
 	os.MkdirAll(filepath.Join(e.home, "personal/notes/docs/a"), 0o755)
 	ws := "HOP_WORKSPACES=" + e.ws
 	// Every fixture kind is a default, so the kind-word cases narrow the defaults to leave some kinds out.
-	narrow := []string{"HOP_DEFAULT_KINDS=tg,name262"}
+	narrow := []string{"HOP_DEFAULT_KINDS=tg,nomad"}
 	cases := append(e.headlessCases(), []headlessCase{
-		{e.root, nil, []string{"helm", "thanos"}},
+		{e.root, nil, []string{"helm", "jaeger"}},
 		{e.root, narrow, []string{"helm"}},
-		{e.root, narrow, []string{"helm", "thanos"}},
-		{e.root, narrow, []string{"Helm", "thanos"}},
+		{e.root, narrow, []string{"helm", "jaeger"}},
+		{e.root, narrow, []string{"Helm", "jaeger"}},
 		{e.root, narrow, []string{"helm", "zzqx"}},
 		{e.root, narrow, []string{"dir", "kubernetes"}},
 		{e.root, narrow, []string{"dir", "terraform"}},
 		{e.root, narrow, []string{"sbx"}},
 		{e.root, narrow, []string{"mod", "vpc"}},
 		{e.root, narrow, []string{"tg", "vpc"}},
-		{e.root, narrow, []string{"name262", "abg"}},
+		{e.root, narrow, []string{"nomad", "abg"}},
 		{e.root, narrow, []string{"-k", "tg", "helm"}},
 		{e.root, narrow, []string{"-a", "helm"}},
 		{e.root, narrow, []string{"vpc", "helm"}},
-		{e.root + "/kubernetes", narrow, []string{"-c", "helm", "thanos"}},
+		{e.root + "/kubernetes", narrow, []string{"-c", "helm", "jaeger"}},
 		{e.home, append(narrow, ws), []string{"dir", "terraform/team-x"}},
 		{e.home, append(narrow, ws), []string{"dir", "zzqx"}},
 		{e.home, []string{ws}, []string{"terraform/team-x"}},
 		{e.home, []string{ws, "HOP_JUMP=never"}, []string{"terraform/team-x"}},
 		{e.home, []string{ws, "HOP_JUMP=unique"}, []string{"terraform/team-x"}},
-		{e.home, []string{ws}, []string{"configuration/terraform/team-x"}},
-		{e.home, []string{ws}, []string{"configuration-old/terraform/team-x"}},
+		{e.home, []string{ws}, []string{"monorepo/terraform/team-x"}},
+		{e.home, []string{ws}, []string{"monorepo-old/terraform/team-x"}},
 		{e.home, []string{ws}, []string{"lib/x"}},
 		{e.home, []string{ws}, []string{"docs/a/"}},
 		{e.home, []string{ws}, []string{"docs/zz"}},
@@ -189,7 +189,7 @@ func TestHeadlessAgainstHop03(t *testing.T) {
 		{e.root, []string{ws}, []string{"docs/a"}},
 		{e.root, []string{ws}, []string{"-c", "docs/a"}},
 		{e.root, []string{ws}, []string{"lib/x"}},
-		{e.root, []string{ws, "HOP_REPOS=" + e.home + "/name248/hop"}, []string{"lib/x"}},
+		{e.root, []string{ws, "HOP_REPOS=" + e.home + "/acme/hop"}, []string{"lib/x"}},
 	}...)
 	e.compare(t, cases)
 }
@@ -218,43 +218,43 @@ func (e *e2e) compare(t *testing.T, cases []headlessCase) {
 
 func (e *e2e) headlessCases() []headlessCase {
 	ws := "HOP_WORKSPACES=" + e.ws
-	sp := "terraform/name012"
+	sp := "terraform/team-payments-svcs-prod"
 	return []headlessCase{
 		{e.root, nil, []string{"vpc"}},
-		{e.root, nil, []string{"thanos"}},
+		{e.root, nil, []string{"jaeger"}},
 		{e.root, nil, []string{"-p", "vpc"}},
 		{e.root, nil, []string{"vpc", "prod"}},
 		{e.root, nil, []string{"eks", "staging"}},
-		{e.root, nil, []string{"acct", "sec", "tooling", "prod"}},
-		{e.root, nil, []string{"eks", "security"}},
-		{e.root, nil, []string{"-p", "eks", "security"}},
-		{e.root, nil, []string{"sec-tools-prod"}},
-		{e.root, nil, []string{"security_tooling_prod"}},
-		{e.root, nil, []string{"name116-prod"}},
-		{e.root, nil, []string{"securty-tooling-prod"}},
+		{e.root, nil, []string{"team", "pay", "svcs", "prod"}},
+		{e.root, nil, []string{"eks", "payments"}},
+		{e.root, nil, []string{"-p", "eks", "payments"}},
+		{e.root, nil, []string{"payments-svcs-prod"}},
+		{e.root, nil, []string{"payments_svcs_prod"}},
+		{e.root, nil, []string{"dispatcher-prod"}},
+		{e.root, nil, []string{"paymnts-svcs-prod"}},
 		{e.root, nil, []string{"kps", "zzqx"}},
-		{e.root, nil, []string{"routemaxter", "kps", "zzqx"}},
+		{e.root, nil, []string{"dispatcxer", "kps", "zzqx"}},
 		{e.root, nil, []string{"zzqx"}},
 		{e.root, nil, []string{sp, "vpc"}},
 		{e.root, nil, []string{"-p", sp}},
 		{e.root, []string{"HOP_JUMP=never"}, []string{sp}},
-		{e.root, []string{"HOP_JUMP=unique"}, []string{"sec-tools-prod"}},
-		{e.root, nil, []string{"Terraform/name012"}},
+		{e.root, []string{"HOP_JUMP=unique"}, []string{"payments-svcs-prod"}},
+		{e.root, nil, []string{"Terraform/TEAM-Payments-Svcs-Prod"}},
 		{e.root, nil, []string{"~/lit/deep"}},
 		{e.root + "/terraform", nil, []string{e.home + "/lit/deep"}},
-		{e.root + "/terraform/name042", nil, []string{"-c", "vpc"}},
-		{e.root + "/terraform/team-l[a]b*#", nil, []string{"-c", "name169"}},
+		{e.root + "/terraform/team-platform", nil, []string{"-c", "vpc"}},
+		{e.root + "/terraform/team-l[a]b*#", nil, []string{"-c", "tier-prod"}},
 		{e.root, nil, []string{"/"}},
-		{e.root, nil, []string{"-k", "name262,sbx", "abg"}},
-		{e.root, nil, []string{"-a", "name120"}},
-		{e.root, []string{ws}, []string{"-w", "name248"}},
+		{e.root, nil, []string{"-k", "nomad,sbx", "abg"}},
+		{e.root, nil, []string{"-a", "s3-bucket"}},
+		{e.root, []string{ws}, []string{"-w", "acme"}},
 		{e.root, []string{ws}, []string{"-w", "ws"}},
-		{e.home, []string{ws}, []string{"configuration"}},
-		{e.home, []string{ws}, []string{"personal", "configuration"}},
-		{e.root, []string{ws}, []string{"-R", "configuration"}},
+		{e.home, []string{ws}, []string{"monorepo"}},
+		{e.home, []string{ws}, []string{"personal", "monorepo"}},
+		{e.root, []string{ws}, []string{"-R", "monorepo"}},
 		{e.root, []string{ws}, []string{"-R", "hop"}},
 		{e.home, []string{ws}, []string{"zzqx"}},
-		{e.root, []string{ws}, []string{"-R", "name248/conf"}},
+		{e.root, []string{ws}, []string{"-R", "acme/mono"}},
 		{e.root, []string{ws}, []string{"-R", sp}},
 		{e.home, []string{ws}, []string{"lit/deep"}},
 	}
@@ -264,8 +264,8 @@ func TestHeadlessRemembersAndPrints(t *testing.T) {
 	e := newE2E(t)
 	hist := filepath.Join(e.tmp, "h2")
 	env := []string{"HOP_HISTFILE=" + hist, "HOP_CONFIG=" + testdata("match.toml")}
-	out, _, rc := e.detached(e.root, env, e.bin, "eks", "security")
-	want := e.root + "/terraform/name012/name169/us-east-1/eks"
+	out, _, rc := e.detached(e.root, env, e.bin, "eks", "payments")
+	want := e.root + "/terraform/team-payments-svcs-prod/tier-prod/us-east-1/eks"
 	if rc != 0 || out != want+"\n" {
 		t.Errorf("without a cmdfile the dir goes to stdout: rc %d %q", rc, out)
 	}
@@ -274,7 +274,7 @@ func TestHeadlessRemembersAndPrints(t *testing.T) {
 	}
 	cf := filepath.Join(e.tmp, "taken")
 	os.WriteFile(cf, nil, 0o600)
-	_, errs, rc := e.detached(e.root, append(env, "HOP_CMDFILE="+cf), e.bin, "eks", "security")
+	_, errs, rc := e.detached(e.root, append(env, "HOP_CMDFILE="+cf), e.bin, "eks", "payments")
 	if rc != 1 || !strings.Contains(errs, "cannot write the cd file") {
 		t.Errorf("an existing cmdfile is never overwritten: rc %d %q", rc, errs)
 	}
@@ -302,7 +302,7 @@ func TestHeadlessSettingsAgainstHop(t *testing.T) {
 		{e.root, nil, []string{"--no-vim", "--vim", "zzqx"}},
 		{e.root, []string{"HOP_JUMP=bogus"}, []string{"vpc"}},
 		{e.root, []string{"HOP_JUMP=bogus"}, []string{"-p", "vpc"}},
-		{e.root, []string{"HOP_JUMP=bogus"}, []string{"sec-tools-prod"}},
+		{e.root, []string{"HOP_JUMP=bogus"}, []string{"payments-svcs-prod"}},
 		{e.root, []string{"HOP_ACTION=bogus"}, []string{"vpc"}},
 		{e.root, []string{"HOP_ACTION=bogus"}, []string{"--cd", "vpc"}},
 		{e.root, []string{"HOP_ACTION=bogus", "HOP_JUMP=bogus"}, []string{"zzqx"}},
@@ -332,7 +332,7 @@ func TestFlagsAgainstHop(t *testing.T) {
 	} {
 		cases = append(cases, headlessCase{e.root, nil, args})
 	}
-	for _, args := range [][]string{{"vpc"}, {"--cd", "eks", "security"}, {"/"}, {"-o", "/"}} {
+	for _, args := range [][]string{{"vpc"}, {"--cd", "eks", "payments"}, {"/"}, {"-o", "/"}} {
 		cases = append(cases, headlessCase{e.root + "/terraform", open, args})
 	}
 	// -c compares the physical PWD with git's physical root, so a subtree entered through a symlink still narrows.
@@ -341,7 +341,7 @@ func TestFlagsAgainstHop(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, args := range [][]string{{"-c", "vpc"}, {"-c", "zzqx"}, {"-c"}} {
-		cases = append(cases, headlessCase{link, nil, args}, headlessCase{link + "/name042", nil, args})
+		cases = append(cases, headlessCase{link, nil, args}, headlessCase{link + "/team-platform", nil, args})
 	}
 	e.compare(t, cases)
 }
@@ -355,12 +355,12 @@ func TestDebugLogAgainstHop(t *testing.T) {
 	clean := regexp.MustCompile(`(?m)^\S+ |ms=\S+`)
 	ws := "HOP_WORKSPACES=" + e.ws
 	for _, c := range []headlessCase{
-		{e.root, nil, []string{"eks", "security"}},
+		{e.root, nil, []string{"eks", "payments"}},
 		{e.root, nil, []string{"vpc"}},
 		{e.root, nil, []string{"zzqx"}},
-		{e.root, nil, []string{"terraform/name012"}},
+		{e.root, nil, []string{"terraform/team-payments-svcs-prod"}},
 		{e.root, nil, []string{"file", "README.md"}},
-		{e.home, []string{ws}, []string{"configuration"}},
+		{e.home, []string{ws}, []string{"monorepo"}},
 		{e.home, []string{ws}, []string{"-R", "hop"}},
 	} {
 		var logs [2]string

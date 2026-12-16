@@ -114,8 +114,12 @@ func TestRewriteAgainstZsh(t *testing.T) {
 	}
 	f := matchFix(t)
 	rels := relsOf(f.all)
-	qs := []string{"securty", "acount", "rotuemaster", "kpstack", "externaldns", "securitytoolingprod", "stg", "prd", "gthbactions", "terraform/account-security"}
-	if b, err := os.ReadFile(filepath.Join(testfix.ModuleRoot(), "test", "parity", "corpus", "queries.txt")); err == nil {
+	qs := []string{"paymnts", "servics", "dsipatcher", "kpstack", "edgerouter", "paymentssvcsprod", "stg", "prd", "gthbactions", "terraform/services-payments"}
+	if p := os.Getenv("HOP_PARITY_QUERIES"); p != "" {
+		b, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatal(err)
+		}
 		qs = append(qs, match.Lines(string(b))...)
 	}
 	rng := rand.New(rand.NewPCG(3, 4))
@@ -185,7 +189,7 @@ func TestRewriteAgainstZsh(t *testing.T) {
 }
 
 func TestPruneAndInitials(t *testing.T) {
-	segs := &vocab{segs: []string{"github_actions", "name014", "name016", "github-actions", "name027"}}
+	segs := &vocab{segs: []string{"github_actions", "github_actions_cache", "github-actions-oidc", "github-actions", "github-actions-workers"}}
 	if got, _ := segs.loose("gthbactions"); got != "github_actions | github-actions" {
 		t.Errorf("loose %q", got)
 	}

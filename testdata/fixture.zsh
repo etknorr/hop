@@ -3,7 +3,7 @@
 hop_preset dir file helm backstage
 hop_kind tg --default --marker terragrunt.hcl --under infra/ \
 	--layout 'scope,env,region,name...' --layout 'scope,name...' \
-	--trim 'scope:team-,env:env-,scope:a' \
+	--trim 'scope:team-,env:tier-,scope:a' \
 	--preview 'main.tf,*.tf,terragrunt.hcl' --preview-skip 'provider_*.tf' --desc 'units'
 hop_kind tgx --marker terragrunt.hcl --exclude '*/shared/*,infra/team-b*' --layout 'scope,name...' --name-template '{scope}:{env}:{name}' --desc 'excl'
 hop_kind tgroot --marker terragrunt.hcl --desc 'no layout, no under'

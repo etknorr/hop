@@ -17,7 +17,7 @@ var cases = [][]string{
 	{"tg", "team-a", "prod", "us-east-1", "vpc", "/r/infra/vpc", "/r/infra/vpc/main.tf"},
 	{"tg", "observability-platform-shared", "staging", "us-west-2", "eks", "/r/infra/eks", ""},
 	{"helm", "kubernetes/services", "-", "-", "grp/app", "/r/kubernetes/services/grp", "/r/kubernetes/services/grp/app.yaml", "f"},
-	{"name262", "", "", "", "", "/r/name262/x", "/r/name262/x/service.conf"},
+	{"nomad", "", "", "", "", "/r/nomad/x", "/r/nomad/x/service.conf"},
 	{"backstage", "b", "dev", "eu", "a-name-that-is-longer-than-twenty-eight", "/r/b", "/r/b/x.yaml", "f"},
 	{"dir", "-", "-", "-", "<root>", "/r", "/r/README.md"},
 	{"x", "café-scope-with-accents-é", "playground-long", "r", "café", "/r/café", "/r/café"},

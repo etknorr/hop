@@ -12,46 +12,46 @@ import (
 func matchFiles() map[string]string {
 	tf := "resource \"null_resource\" \"x\" {}\n"
 	inc := "include {}\n"
-	sp := "terraform/name012/name169/us-east-1"
-	ss := "terraform/name007/name109/us-east-1"
-	ip := "terraform/name042/name169/us-east-1"
+	sp := "terraform/team-payments-svcs-prod/tier-prod/us-east-1"
+	ss := "terraform/team-payments-svcs-staging/tier-staging/us-east-1"
+	ip := "terraform/team-platform/tier-prod/us-east-1"
 	f := map[string]string{
 		"README.md": "# match fixture\n",
-		"terraform/name012/name032.hcl":                                  "locals {}\n",
-		"terraform/name007/README.md":                                                "# security tooling staging\n",
-		"terraform/name042/name203/us-east-1/vpc/terragrunt.hcl":                               inc,
-		"terraform/name035/name169/us-east-1/secrets/terragrunt.hcl":                         inc,
-		"terraform/name135/name169/us-east-1/lake/terragrunt.hcl":                                       inc,
-		"terraform/name021/name169/us-east-1/vpc/terragrunt.hcl":                          inc,
-		"terraform/name001/name169/us-east-1/name049/terragrunt.hcl": inc,
-		"terraform/team-l[a]b*#/name169/us-east-1/widget/terragrunt.hcl":                                  inc,
-		"terraform/name025/name169/us-east-1/name064/terragrunt.hcl":              inc,
-		"terraform/name054/terragrunt.hcl":                                                       "locals {}\n",
-		"terraform/name054/roles/terragrunt.hcl":                                                 inc,
-		"terraform/modules/aws/name120/main.tf":                                                         "variable \"x\" {}\n",
-		"modules/apt/README.md":                   "# apt\n",
-		"name262/services/name116/service.conf": "name = name116\n",
-		"sandbox/abg/README.md":                   "# abg\n",
-		"sandbox/alpha-beta-gamma/README.md":      "# alpha beta gamma\n",
+		"terraform/team-payments-svcs-prod/terragrunt_team.hcl":                                          "locals {}\n",
+		"terraform/team-payments-svcs-staging/README.md":                                                 "# payments svcs staging\n",
+		"terraform/team-platform/tier-dev/us-east-1/vpc/terragrunt.hcl":                                  inc,
+		"terraform/team-support-prod/tier-prod/us-east-1/payouts/terragrunt.hcl":                         inc,
+		"terraform/team-data/tier-prod/us-east-1/lake/terragrunt.hcl":                                    inc,
+		"terraform/team-data-eng-prod/tier-prod/us-east-1/vpc/terragrunt.hcl":                            inc,
+		"terraform/team-abuse-ops-restricted-prod/tier-prod/us-east-1/restricted-archive/terragrunt.hcl": inc,
+		"terraform/team-l[a]b*#/tier-prod/us-east-1/widget/terragrunt.hcl":                               inc,
+		"terraform/team-geo-core-prod/tier-prod/us-east-1/atlas-catalog/terragrunt.hcl":                  inc,
+		"terraform/cross_team_iam/terragrunt.hcl":                                                        "locals {}\n",
+		"terraform/cross_team_iam/roles/terragrunt.hcl":                                                  inc,
+		"terraform/modules/aws/s3-bucket/main.tf":                                                        "variable \"x\" {}\n",
+		"modules/apt/README.md":                  "# apt\n",
+		"nomad/services/dispatcher/service.conf": "name = dispatcher\n",
+		"sandbox/abg/README.md":                  "# abg\n",
+		"sandbox/alpha-beta-gamma/README.md":     "# alpha beta gamma\n",
 	}
-	for _, u := range []string{"vpc", "eks", "name010"} {
+	for _, u := range []string{"vpc", "eks", "audit-export-poller"} {
 		f[sp+"/"+u+"/terragrunt.hcl"] = inc
 		f[sp+"/"+u+"/main.tf"] = tf
 	}
-	for _, u := range []string{"vpc", "name249"} {
+	for _, u := range []string{"vpc", "scanner"} {
 		f[ss+"/"+u+"/terragrunt.hcl"] = inc
 	}
-	for _, u := range []string{"secor", "secrets", "vpc", "name116", "trust", "active", "name262"} {
+	for _, u := range []string{"payroll", "payouts", "vpc", "dispatcher", "abuse", "lumen", "nomad"} {
 		f[ip+"/"+u+"/terragrunt.hcl"] = inc
 	}
-	for _, u := range []string{"kube-prometheus-stack", "external-dns", "active", "thanos", "name095"} {
+	for _, u := range []string{"kube-prometheus-stack", "edge-router", "lumen", "jaeger", "jaeger-legacy"} {
 		f["kubernetes/values/"+u+"/values.yaml"] = "image: " + u + "\n"
 	}
-	for _, u := range []string{"kube-prometheus-stack", "grafana", "grafana-dashboards"} {
+	for _, u := range []string{"kube-prometheus-stack", "kibana", "kibana-dashboards"} {
 		f["kubernetes/services/monitoring/"+u+".yaml"] = "kind: Application\n"
 	}
-	for _, u := range []string{"external-dns", "active"} {
-		f["kubernetes/services/infrastructure/"+u+".yaml"] = "kind: Application\n"
+	for _, u := range []string{"edge-router", "lumen"} {
+		f["kubernetes/services/platform/"+u+".yaml"] = "kind: Application\n"
 	}
 	return f
 }
