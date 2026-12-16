@@ -92,7 +92,7 @@ desc = 'nomad services'
 default = true
 dirs = ['nomad/services']
 scope = '-'
-preview = ['service.conf', 'conf/base.conf', 'conf/name104.conf', 'playbook/*.md', 'dashboards/*']
+preview = ['service.conf', 'conf/base.conf', 'conf/common.conf', 'playbook/*.md', 'dashboards/*']
 
 [[kind]]
 name = 'conf'

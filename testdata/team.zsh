@@ -14,7 +14,7 @@ hop_kind tg --default \
 hop_kind nomad --default \
 	--dirs 'nomad/services' \
 	--scope-literal '-' \
-	--preview 'service.conf,conf/base.conf,conf/name104.conf,playbook/*.md,dashboards/*' \
+	--preview 'service.conf,conf/base.conf,conf/common.conf,playbook/*.md,dashboards/*' \
 	--desc 'nomad services'
 
 hop_kind conf \
