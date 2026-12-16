@@ -386,7 +386,7 @@ _hop_fzf_ok() {
 typeset -ga _HOP_MATCHER_FLAGS=(
 	--ansi
 	--delimiter=$'\t'
-	# Field 4 is the repo-relative path, so `terraform/team-sec` matches as typed.
+	# Field 4 is the repo-relative path, so `terraform/team-set` matches as typed.
 	# - It has to be shown to be searched: --nth indexes the --with-nth output, on 0.60.3 and 0.73.1 alike.
 	# - The absolute dir in field 2 stays out, so a home dir or a mktemp suffix never matches.
 	--with-nth=1,4

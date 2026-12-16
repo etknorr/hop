@@ -19,7 +19,7 @@ The format is based on [Keep a Changelog][keepachangelog], and this project adhe
 ### Added
 
 - A first word that names a kind outside your default set is read as `-k` when that kind has targets in the repo and no default target holds the word as a whole word.
-  `hop file name220.yaml` is `hop -k file name220.yaml`, and hop says `hop: reading "file" as -k file`.
+  `hop file meshgw.yaml` is `hop -k file meshgw.yaml`, and hop says `hop: reading "file" as -k file`.
   `hop puppet` is unchanged in a repo with a top-level `puppet/` dir, because a default target holds it.
   Outside a repo it's read only when one path follows it, which then reaches the lookup in other repos, and `-w` and `-R` never read it.
   A kind name after the first word is never read as `-k`, and a kind word alone opens the picker on that kind even when it holds one target.
@@ -37,18 +37,18 @@ The format is based on [Keep a Changelog][keepachangelog], and this project adhe
 ### Fixed
 
 - hop now finds a path typed from outside the repo that holds it.
-  From `~` or a workspace root, `hop terraform/name012` said nothing matched, because a path was only tried under `$PWD` and the current repo's root.
+  From `~` or a workspace root, `hop terraform/team-settlement-svcs-prod` said nothing matched, because a path was only tried under `$PWD` and the current repo's root.
   It's now also tried in every repo hop knows and under every workspace root, ignoring case.
-  A path can start with its repo's name too, so `hop configuration/terraform/name012` works from `~`.
+  A path can start with its repo's name too, so `hop monorepo/terraform/team-settlement-svcs-prod` works from `~`.
   One match jumps and says where it was found.
-  A path that several checkouts have jumps only when they're all checkouts of one origin and exactly one is on its default branch, and the note says so: `(found in configuration, the main checkout of 4)`.
+  A path that several checkouts have jumps only when they're all checkouts of one origin and exactly one is on its default branch, and the note says so: `(found in monorepo, the main checkout of 4)`.
   Otherwise the picker opens on just those, each row named by its repo, the most recently visited repo first.
   Inside a repo, other repos are tried only when the repo has nothing close to the query, so every in-repo jump and pick is unchanged.
 - The columns in a list line up: kind, scope, env, region and the path start at the same column on every row.
-  A name longer than the 28-column name field pushed the rest of its row to the right, as `name030.retired-2026-09-14` did in the repo picker and long helm service names did in the main picker.
+  A name longer than the 28-column name field pushed the rest of its row to the right, as a retired repo copy's 41-character name did in the repo picker and long helm service names did in the main picker.
   The region column wasn't padded at all, so the path moved with the region's length.
   Each column is now as wide as its longest value in the list, up to a cap.
-  The name column is at least 20 characters wide, and past 28 it fits 95% of the list's names, up to 56, so configuration's four 53-character helm names no longer push env and the path off all 1,041 rows.
+  The name column is at least 20 characters wide, and past 28 it fits 95% of the list's names, up to 56, so a repo's four 53-character helm names no longer push env and the path off all 1,041 of its rows.
   A longer name keeps its start and its end around a `…`, and the path column still holds the whole path, so when a name comes from the path, a query still matches the part that's cut.
   A clipped name that its path spells out whole is matched whole when hop decides whether a query's one name-line match may jump, so clipping such a name costs no jump.
   This holds for the main picker and every reload of it, the directory rows a query adds to it, such as an account or env dir, and the repo and workspace pickers.
@@ -58,25 +58,25 @@ The format is based on [Keep a Changelog][keepachangelog], and this project adhe
 ### Added
 
 - A query matches the target's path as well as its name.
-  Every row now ends in its path relative to the repo root, shown dimmed, so `hop terraform/team-sec` and `hop name012/name169` match as typed.
+  Every row now ends in its path relative to the repo root, shown dimmed, so `hop terraform/team-set` and `hop team-settlement-svcs-prod/tier-prod` match as typed.
   The absolute path is never searched, so your home directory or a temp-dir suffix can't match a query.
   On fzf 0.67.0 and later the name column stays frozen while a long path scrolls.
 - A path that exists jumps straight there, before anything is enumerated.
-  `hop terraform/name012` cds in about a millisecond rather than paying for the ~0.4s enumeration first.
-  It ignores case and lands on the on-disk spelling, so `Terraform/team-x` cds to `terraform/team-x`.
+  `hop terraform/team-settlement-svcs-prod` cds in about a millisecond rather than paying for the ~0.4s enumeration first.
+  It ignores case and lands on the on-disk spelling, so `Terraform/TEAM-x` cds to `terraform/team-x`.
   A bare `.` or `..` is a path too, so `hop -o .` opens the directory you're in.
 - A query with a typo, an abbreviation or initials still finds its target, and opens the picker on it rather than jumping.
-  `securty-tooling-prod`, `routemaxter` and `kps` each open with the intended row first, and the header says what the query was read as.
-  None of these jumps, because a typo costs one Enter while a false jump costs a wrong `cd`; a rewrite that only changed separators or case, such as `security_tooling_prod`, is the one exception.
+  `settlment-svcs-prod`, `postmaxter` and `kps` each open with the intended row first, and the header says what the query was read as.
+  None of these jumps, because a typo costs one Enter while a false jump costs a wrong `cd`; a rewrite that only changed separators or case, such as `settlement_svcs_prod`, is the one exception.
   A word nothing in the repo explains is never turned into a match, and the suite checks that none of 50 nonsense words jumps.
-  A word run together from path words is split back into them, so `externaldns` reads as `external dns`.
+  A word run together from path words is split back into them, so `externalapi` reads as `external api`.
   A short env word no path holds reads as its long form: `prd` as `prod`, `stg` as `staging`.
   When each word matches on its own but no row holds them all, the picker opens on the rows that hold all but one.
 - A query can land on a directory that is not itself a row, such as an account or env dir.
-  `hop sec-tools-prod` cds to `terraform/name012/`, because every match is under it and the query names it on whole-word boundaries, and it prints one line saying so.
+  `hop settlement-svcs-prod` cds to `terraform/team-settlement-svcs-prod/`, because every match is under it and the query names it on whole-word boundaries, and it prints one line saying so.
   A query that jumped before still jumps to the same place, because a match on the name line alone is checked before this rule.
-  The exception is a query like `trust prod`, whose one name-line match was a guess, because another match's name line was clipped with `…`; it now opens the picker.
-- When a query opens the picker, the best matches come first: `acct sec prod` lists the account dir, then its units.
+  The exception is a query like `abuse prod`, whose one name-line match was a guess, because another match's name line was clipped with `…`; it now opens the picker.
+- When a query opens the picker, the best matches come first: `team set prod` lists the account dir, then its units.
   The first key you type hands the order back to fzf, and with no terminal hop prints the best three paths along with the match count, and what would let it jump.
 - `HOP_ACTION` sets what Enter does: `cd` (the default), `open`, `reveal`, `cd+open` or `cd+reveal`.
   `-o`/`--open`, `-e`/`--reveal`, `--cd` and `--action=MODE` set it for one call.
@@ -92,13 +92,13 @@ The format is based on [Keep a Changelog][keepachangelog], and this project adhe
 - `hop --doctor` shows `HOP_ACTION`, `HOP_JUMP` and `HOP_CODE`, whether VS Code is reachable from this shell and why not, and any `--fn` kind still printing 3-field rows.
   `--doctor=short` shows the same settings, but withholds a `HOP_ACTION` or `HOP_JUMP` value that isn't a mode, a `HOP_CODE` other than `code`, `cursor`, `codium` or `code-insiders`, and the socket path or launcher name when one is why VS Code isn't reachable.
 - Completions offer `-p`, `--cd`, `-o`, `-e` and `--action=MODE`, and leave out the combinations hop refuses.
-- Outside a repo, a query no workspace matches exactly is tried against your repos too, and the closer match wins, so `hop configuration` from `~` finds the repo instead of saying nothing matched.
+- Outside a repo, a query no workspace matches exactly is tried against your repos too, and the closer match wins, so `hop monorepo` from `~` finds the repo instead of saying nothing matched.
   It jumps when one repo matches, or when exactly one repo's name is the whole query, and opens the repo picker otherwise.
 - `tests/eval_real.zsh` checks the jump rules against a real checkout named by `HOP_TEST_REPO`; `tests/run` doesn't run it.
   It asks every name, 3-letter prefix, scope+env pair and name+env pair from the repo's own rows, and fails if a query that jumped with hop 0.1.2's matcher now opens the picker or lands elsewhere.
   It also fails if any word from a 500-word dictionary jumps, skipping the words the rows hold.
   A jump lost only because another match's name line is clipped is listed as `clipped`, not failed.
-  On a 1,041-row checkout, 799 of the 801 jumps the old matcher made still land in the same place, `trust prod` and `trust staging` are clipped, 23 queries gain a jump, and none of the 500 words jumps, on fzf 0.73.1 and 0.60.3 alike.
+  On a 1,041-row checkout, 799 of the 801 jumps the old matcher made still land in the same place, the other 2 are clipped, 23 queries gain a jump, and none of the 500 words jumps, on fzf 0.73.1 and 0.60.3 alike.
 - CI also runs the fzf-sensitive suites on fzf 0.60.3 and 0.67.0, each installed from a release tarball whose checksum is verified.
 - A skip that hides lost coverage fails on CI instead, at one site per cause.
   A missing tool is honest on a developer's machine and is coverage vanishing on a CI runner, and nothing could tell you which: `tests/run` reports a skip count, so 7 becoming 8 went unnoticed.
@@ -124,7 +124,7 @@ The format is based on [Keep a Changelog][keepachangelog], and this project adhe
 
 - With no terminal, matching ran against the rows' raw colour codes.
   The headless path did not pass `--ansi`, so `0m` matched every row there and nothing in the picker, and the two could pick different targets for the same query.
-- With no terminal, a jump such as `hop vpc sec-tools-prod` failed with `hop: not a directory: <display text>` on fzf 0.60.3 and 0.67.0.
+- With no terminal, a jump such as `hop vpc settlement-svcs-prod` failed with `hop: not a directory: <display text>` on fzf 0.60.3 and 0.67.0.
   `fzf --filter` ignores `--accept-nth` on those versions, though 0.73.1 honours it, so the headless path got the whole row back and read the display text as the directory.
   It now splits whole rows itself on every version, and `--accept-nth` is passed only to the picker.
 - `ctrl-o` and `o` on a row whose preview is a directory ran `code -r <dir>`, which reloads the focused VS Code window onto that folder and replaces what it had open.

@@ -74,17 +74,17 @@ fixture_tmpdir 'act ions'
 AC_R="$REPLY/re po"
 AC_W="$REPLY/home"
 AC_START="$REPLY/start"
-mkdir -p -- "$AC_R/k/services" "$AC_R/tf/unit" "$AC_R/tf/readme" "$AC_R/k/values/x" "$AC_R/tf/acct/name169" \
+mkdir -p -- "$AC_R/k/services" "$AC_R/tf/unit" "$AC_R/tf/readme" "$AC_R/k/values/x" "$AC_R/tf/team/tier-prod" \
 	"$AC_W/ws" "$AC_W/repo" "$AC_START"
-print -r -- 'kind: Application' > "$AC_R/k/services/grafana.yaml"
+print -r -- 'kind: Application' > "$AC_R/k/services/uptime.yaml"
 print -r -- 'resource {}' > "$AC_R/tf/unit/main.tf"
 print -r -- 'include {}' > "$AC_R/tf/unit/terragrunt.hcl"
 # a.hcl sorts before README.md, so a README chosen anyway proves README wins over name order.
 print -r -- '# readme' > "$AC_R/tf/readme/README.md"
 print -r -- 'locals {}' > "$AC_R/tf/readme/a.hcl"
 print -r -- 'image: x' > "$AC_R/k/values/x/values.yaml"
-print -r -- 'locals {}' > "$AC_R/tf/acct/name032.hcl"
-print -r -- 'locals {}' > "$AC_R/tf/acct/zz.hcl"
+print -r -- 'locals {}' > "$AC_R/tf/team/account.hcl"
+print -r -- 'locals {}' > "$AC_R/tf/team/zz.hcl"
 print -r -- '# repo' > "$AC_W/repo/README.md"
 fixture_tmpdir actwork
 AC_WORK=$REPLY
@@ -97,11 +97,11 @@ ln -sf -- "${commands[zsh]}" "$AC_BASE/zsh"
 # - dirreadme and synth both preview the dir itself, as 21 of 1041 real rows and every synthetic row do.
 # - dirempty holds only a subdir at its top, which is the kubernetes/values case with nothing to reveal.
 typeset -ga AC_TARGETS=(
-	"file"$'\t'"$AC_R/k/services"$'\t'"$AC_R/k/services/grafana.yaml"$'\t'"k/services/grafana.yaml"$'\t'0
+	"file"$'\t'"$AC_R/k/services"$'\t'"$AC_R/k/services/uptime.yaml"$'\t'"k/services/uptime.yaml"$'\t'0
 	"dirfile"$'\t'"$AC_R/tf/unit"$'\t'"$AC_R/tf/unit/main.tf"$'\t'"tf/unit/"$'\t'0
 	"dirreadme"$'\t'"$AC_R/tf/readme"$'\t'"$AC_R/tf/readme"$'\t'"tf/readme/"$'\t'0
 	"dirempty"$'\t'"$AC_R/k/values"$'\t'"$AC_R/k/values"$'\t'"k/values/"$'\t'0
-	"synth"$'\t'"$AC_R/tf/acct"$'\t'"$AC_R/tf/acct"$'\t'"tf/acct/"$'\t'0
+	"synth"$'\t'"$AC_R/tf/team"$'\t'"$AC_R/tf/team"$'\t'"tf/team/"$'\t'0
 	"ws"$'\t'"$AC_W/ws"$'\t'"$AC_W/ws"$'\t'"~/ws/"$'\t'1
 	"repo"$'\t'"$AC_W/repo"$'\t'"$AC_W/repo/README.md"$'\t'"~/repo/"$'\t'1
 )
@@ -178,7 +178,7 @@ ac_expect() {
 			case $tgt in
 				dirfile) AC_X_CALLS="code -r ${p}" ;;
 				dirreadme) AC_X_CALLS="code -r ${d}/README.md" ;;
-				synth) AC_X_CALLS="code -r ${d}/name032.hcl" ;;
+				synth) AC_X_CALLS="code -r ${d}/account.hcl" ;;
 				dirempty)
 					AC_X_ERR="hop: nothing to reveal at the top of ${rel}; use -o to open it as a folder"
 					(( cd )) || AC_X_ST=1
@@ -250,10 +250,10 @@ t 'headless open of a file with code absent launches no editor, prints the path,
 stub_reset
 AC_RUN=$(hop_probe "_hop_tty_ok() { return 1 }
 path=(${(q)AC_BASE})
-_hop_mode=open _hop_dispatch '' ${(q)AC_R}/k/services ${(q)AC_R}/k/services/grafana.yaml k/services/grafana.yaml
+_hop_mode=open _hop_dispatch '' ${(q)AC_R}/k/services ${(q)AC_R}/k/services/uptime.yaml k/services/uptime.yaml
 print -r -- \"st=\$?\"" 2>&1)
 assert_contains "$AC_RUN" 'st=1'
-assert_contains "$AC_RUN" "hop: no terminal for an editor; target: $AC_R/k/services/grafana.yaml"
+assert_contains "$AC_RUN" "hop: no terminal for an editor; target: $AC_R/k/services/uptime.yaml"
 assert_empty "$(stub_calls editor)" 'an editor started with no terminal to run in'
 
 typeset AC_HIST="$AC_WORK/history"
@@ -378,15 +378,15 @@ fi
 typeset -g AC_MT AC_SP AC_EKS AC_WSH AC_WS
 match_fixture || return 1
 AC_MT=$REPLY
-AC_SP=terraform/name012/name169/us-east-1
+AC_SP=terraform/team-settlement-svcs-prod/tier-prod/us-east-1
 AC_EKS="$AC_MT/$AC_SP/eks"
 AC_WSH=$HOP_FIX_HOME
 typeset ac_w
-for ac_w in name248/configuration personal/notes; do
+for ac_w in work/monorepo personal/notes; do
 	mkdir -p -- "$AC_WSH/$ac_w"
 	_hop_fix_git -C "$AC_WSH/$ac_w" init -q -b main
 done
-AC_WS="name248-ws=${AC_WSH}/name248:personal-ws=${AC_WSH}/personal"
+AC_WS="work-ws=${AC_WSH}/work:personal-ws=${AC_WSH}/personal"
 
 # A case is a label, a cwd (relative to the fixture repo unless absolute), and the hop code to eval.
 # - Each output line is the label, the status, the final $PWD, the code calls, and stderr, as in the matrix.
@@ -427,12 +427,12 @@ ac_fcase() {
 typeset -ga AC_FLAGS=('-o' '-e' '--cd' '--cd -o' '--cd -e' '--action=cd+reveal')
 typeset ac_fl
 for ac_fl in "${AC_FLAGS[@]}"; do
-	ac_fcase "plain ${ac_fl}" . "hop ${ac_fl} eks security"
-	ac_fcase "kinds ${ac_fl}" . "hop -k tg ${ac_fl} eks security"
-	ac_fcase "all ${ac_fl}" . "hop -a ${ac_fl} eks security"
+	ac_fcase "plain ${ac_fl}" . "hop ${ac_fl} eks settlement"
+	ac_fcase "kinds ${ac_fl}" . "hop -k tg ${ac_fl} eks settlement"
+	ac_fcase "all ${ac_fl}" . "hop -a ${ac_fl} eks settlement"
 	ac_fcase "cwd ${ac_fl}" "$AC_SP" "hop -c ${ac_fl} eks"
-	ac_fcase "ws ${ac_fl}" . "HOP_WORKSPACES=${(q)AC_WS} hop -w ${ac_fl} name248"
-	ac_fcase "repos ${ac_fl}" . "HOP_WORKSPACES=${(q)AC_WS} hop -R ${ac_fl} name248/conf"
+	ac_fcase "ws ${ac_fl}" . "HOP_WORKSPACES=${(q)AC_WS} hop -w ${ac_fl} work"
+	ac_fcase "repos ${ac_fl}" . "HOP_WORKSPACES=${(q)AC_WS} hop -R ${ac_fl} work/mono"
 	ac_fcase "empty ${ac_fl}" sandbox/abg "hop -k sbx -c ${ac_fl}"
 done
 # Exclusive and malformed combinations, each refused with exit 2 before anything is enumerated.
@@ -442,36 +442,36 @@ ac_fcase 'excl --action -o' . 'hop --action=open -o vpc'
 ac_fcase 'excl --action --cd' . 'hop --cd --action=open vpc'
 ac_fcase 'bad --action=bogus' . 'hop --action=bogus vpc'
 ac_fcase 'bad --action' . 'hop --action open vpc'
-ac_fcase 'bad --action=' . 'HOP_ACTION=open hop --action= eks security'
-ac_fcase 'bad --action= -o' . 'hop --action= -o eks security'
+ac_fcase 'bad --action=' . 'HOP_ACTION=open hop --action= eks settlement'
+ac_fcase 'bad --action= -o' . 'hop --action= -o eks settlement'
 ac_fcase 'slash -o' . 'hop / -o'
 ac_fcase 'slash first -o' . 'hop -o /'
 ac_fcase 'dash -e' . 'hop - -e'
 ac_fcase 'dash first -e' . 'hop -e -'
 # HOP_ACTION from the environment, then overridden for one call by a flag.
-ac_fcase 'env cd+reveal' . 'HOP_ACTION=cd+reveal hop eks security'
-ac_fcase 'env cd+reveal --cd' . 'HOP_ACTION=cd+reveal hop --cd eks security'
-ac_fcase 'env open -e' . 'HOP_ACTION=open hop -e eks security'
-ac_fcase 'env bogus' . 'HOP_ACTION=bogus hop eks security'
+ac_fcase 'env cd+reveal' . 'HOP_ACTION=cd+reveal hop eks settlement'
+ac_fcase 'env cd+reveal --cd' . 'HOP_ACTION=cd+reveal hop --cd eks settlement'
+ac_fcase 'env open -e' . 'HOP_ACTION=open hop -e eks settlement'
+ac_fcase 'env bogus' . 'HOP_ACTION=bogus hop eks settlement'
 # Navigation by name stays a pure cd, whatever HOP_ACTION says.
 ac_fcase 'hopr open' "$AC_SP" 'HOP_ACTION=open hopr'
 ac_fcase 'hop / open' "$AC_SP" 'HOP_ACTION=open hop /'
-ac_fcase 'hopw open' "$AC_WSH/name248/configuration" "HOP_WORKSPACES=${(q)AC_WS} HOP_ACTION=open hopw"
+ac_fcase 'hopw open' "$AC_WSH/work/monorepo" "HOP_WORKSPACES=${(q)AC_WS} HOP_ACTION=open hopw"
 # Every way a jump happens, each under a mode that calls code: T0 dir and file, J2, and a dir with no top file.
-ac_fcase 'T0 dir -o' . 'hop -o terraform/name012'
-ac_fcase 'T0 dir -e' . 'hop -e terraform/name012'
-ac_fcase 'T0 file -o' . 'hop -o kubernetes/services/monitoring/grafana.yaml'
-ac_fcase 'T0 file --cd -e' . 'hop --cd -e kubernetes/services/monitoring/grafana.yaml'
-ac_fcase 'J2 -e' . 'hop -e sec-tools-prod'
-ac_fcase 'J2 --cd -e' . 'hop --cd -e sec-tools-prod'
+ac_fcase 'T0 dir -o' . 'hop -o terraform/team-settlement-svcs-prod'
+ac_fcase 'T0 dir -e' . 'hop -e terraform/team-settlement-svcs-prod'
+ac_fcase 'T0 file -o' . 'hop -o kubernetes/services/monitoring/uptime.yaml'
+ac_fcase 'T0 file --cd -e' . 'hop --cd -e kubernetes/services/monitoring/uptime.yaml'
+ac_fcase 'J2 -e' . 'hop -e settlement-svcs-prod'
+ac_fcase 'J2 --cd -e' . 'hop --cd -e settlement-svcs-prod'
 ac_fcase 'kubernetes/values -e' . 'hop -e kubernetes/values'
 ac_fcase 'kubernetes/values --cd -e' . 'hop --cd -e kubernetes/values'
 # J1b collapses files in one dir only under cd, so these tell whether hop hands the resolver the call's mode at all.
-ac_fcase 'reveal file no code' . 'HOP_CODE=hop-no-such-code hop -e eks security'
-ac_fcase 'reveal dir no code' . 'HOP_CODE=hop-no-such-code hop -e terraform/name012/name169'
-ac_fcase 'J1b cd' . 'hop monitoring/grafana'
-ac_fcase 'J1b -o' . 'hop -o monitoring/grafana'
-ac_fcase 'J1b --cd -e' . 'hop --cd -e monitoring/grafana'
+ac_fcase 'reveal file no code' . 'HOP_CODE=hop-no-such-code hop -e eks settlement'
+ac_fcase 'reveal dir no code' . 'HOP_CODE=hop-no-such-code hop -e terraform/team-settlement-svcs-prod/tier-prod'
+ac_fcase 'J1b cd' . 'hop monitoring/uptime'
+ac_fcase 'J1b -o' . 'hop -o monitoring/uptime'
+ac_fcase 'J1b --cd -e' . 'hop --cd -e monitoring/uptime'
 
 typeset AC_FOUT
 AC_FOUT=$(hop_bound 120 zsh -f -c "$(fixture_pins)
@@ -519,8 +519,8 @@ for ac_fl in "${AC_FLAGS[@]}"; do
 	for ac_sh in "${ac_shapes[@]}"; do
 		case $ac_sh in
 			plain|kinds|all|cwd) ac_d=$AC_EKS ac_p=$AC_EKS/main.tf ;;
-			ws) ac_d=$AC_WSH/name248 ac_p='' ;;
-			repos) ac_d=$AC_WSH/name248/configuration ac_p='' ;;
+			ws) ac_d=$AC_WSH/work ac_p='' ;;
+			repos) ac_d=$AC_WSH/work/monorepo ac_p='' ;;
 			empty) ac_d=$AC_MT/sandbox/abg ac_p=$AC_MT/sandbox/abg/README.md ;;
 		esac
 		ac_pwd=$AC_MT
@@ -572,18 +572,18 @@ assert_eq 1 "${#ac_warn}" 'the warning repeated'
 t 'hopr, hop / and hopw are navigation by name, so HOP_ACTION=open still only cds'
 ac_flag_want 'hopr open' 0 "$AC_MT" ''
 ac_flag_want 'hop / open' 0 "$AC_MT" ''
-ac_flag_want 'hopw open' 0 "$AC_WSH/name248" ''
+ac_flag_want 'hopw open' 0 "$AC_WSH/work" ''
 
 # The account dir has no README and one file at its top, which is what the real terraform account dirs look like.
 t 'a literal path jumps with the mode: a dir opens with -n and reveals its top file, a file opens with -r'
-ac_flag_want 'T0 dir -o' 0 "$AC_MT" "code -n ${AC_MT}/terraform/name012"
-ac_flag_want 'T0 dir -e' 0 "$AC_MT" "code -r ${AC_MT}/terraform/name012/name032.hcl"
-ac_flag_want 'T0 file -o' 0 "$AC_MT" "code -r ${AC_MT}/kubernetes/services/monitoring/grafana.yaml"
-ac_flag_want 'T0 file --cd -e' 0 "$AC_MT/kubernetes/services/monitoring" "code -r ${AC_MT}/kubernetes/services/monitoring/grafana.yaml"
+ac_flag_want 'T0 dir -o' 0 "$AC_MT" "code -n ${AC_MT}/terraform/team-settlement-svcs-prod"
+ac_flag_want 'T0 dir -e' 0 "$AC_MT" "code -r ${AC_MT}/terraform/team-settlement-svcs-prod/account.hcl"
+ac_flag_want 'T0 file -o' 0 "$AC_MT" "code -r ${AC_MT}/kubernetes/services/monitoring/uptime.yaml"
+ac_flag_want 'T0 file --cd -e' 0 "$AC_MT/kubernetes/services/monitoring" "code -r ${AC_MT}/kubernetes/services/monitoring/uptime.yaml"
 
 t 'a J2 directory jump reveals the account dir'"'"'s top file, with the note, and --cd keeps the cd'
-ac_flag_want 'J2 -e' 0 "$AC_MT" "code -r ${AC_MT}/terraform/name012/name032.hcl" 'hop: sec-tools-prod -> terraform/name012/'
-ac_flag_want 'J2 --cd -e' 0 "$AC_MT/terraform/name012" "code -r ${AC_MT}/terraform/name012/name032.hcl"
+ac_flag_want 'J2 -e' 0 "$AC_MT" "code -r ${AC_MT}/terraform/team-settlement-svcs-prod/account.hcl" 'hop: settlement-svcs-prod -> terraform/team-settlement-svcs-prod/'
+ac_flag_want 'J2 --cd -e' 0 "$AC_MT/terraform/team-settlement-svcs-prod" "code -r ${AC_MT}/terraform/team-settlement-svcs-prod/account.hcl"
 
 t 'reveal on a dir with no file at its top explains itself: a failure alone, a note after a cd'
 ac_flag_want 'kubernetes/values -e' 1 "$AC_MT" '' 'hop: nothing to reveal at the top of kubernetes/values/; use -o to open it as a folder'
@@ -591,20 +591,20 @@ ac_flag_want 'kubernetes/values --cd -e' 0 "$AC_MT/kubernetes/values" '' 'hop: n
 
 t 'reveal with no VS Code names the file it would have shown, and what -o does instead'
 ac_flag_want 'reveal file no code' 1 "$AC_MT" '' "only VS Code can reveal main.tf in ${AC_SP}/eks/; -o opens the directory itself in the terminal editor"
-ac_flag_want 'reveal dir no code' 1 "$AC_MT" '' 'only VS Code can reveal terraform/name012/name169/; use -o to open it in the terminal editor'
+ac_flag_want 'reveal dir no code' 1 "$AC_MT" '' 'only VS Code can reveal terraform/team-settlement-svcs-prod/tier-prod/; use -o to open it in the terminal editor'
 
 t 'J1b reads the mode hop resolved: two files in one dir jump under cd, and need a pick under -o or --cd -e'
 ac_flag_want 'J1b cd' 0 "$AC_MT/kubernetes/services/monitoring" ''
-ac_flag_want 'J1b -o' 1 "$AC_MT" '' '2 targets matched the query: monitoring/grafana'
-ac_flag_want 'J1b --cd -e' 1 "$AC_MT" '' '2 targets matched the query: monitoring/grafana'
+ac_flag_want 'J1b -o' 1 "$AC_MT" '' '2 targets matched the query: monitoring/uptime'
+ac_flag_want 'J1b --cd -e' 1 "$AC_MT" '' '2 targets matched the query: monitoring/uptime'
 
 # HOP_ACTION in config.zsh wins over the environment, because config is sourced after lib/actions.zsh sets the default.
 t 'HOP_ACTION set in config.zsh is honoured over the environment, and --cd still replaces it'
 typeset AC_CFG2="$AC_WORK/config-action.zsh"
 print -rl -- "$(ac_slurp "$HOP_FIX_CONFIG")" 'typeset -g HOP_ACTION=cd+reveal' > "$AC_CFG2"
 : > "$AC_FCASES"
-ac_fcase 'config' . 'hop eks security'
-ac_fcase 'config --cd' . 'hop --cd eks security'
+ac_fcase 'config' . 'hop eks settlement'
+ac_fcase 'config --cd' . 'hop --cd eks settlement'
 AC_FOUT=$(hop_bound 60 zsh -f -c "$(fixture_pins "HOP_CONFIG=$AC_CFG2" HOP_ACTION=open)
 source ${(q)HOP_HOME}/hop.zsh || exit 97
 source ${(q)AC_WORK}/flags.zsh

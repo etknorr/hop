@@ -76,7 +76,7 @@ _hop_res_fields() {
 # - A bare . had fuzzy-matched every rel holding a dot, and `hop -o .` is how you open the dir you are in.
 # - ./x and ../x are $PWD-relative only; /x is the repo root first, as `hop /` is, then the absolute path.
 # - Anything else tries $PWD first, then the root, which is what makes -c's subtree win.
-# - The glob is case-insensitive and returns the on-disk spelling, so `Terraform/team-x` cds to `terraform/team-x`.
+# - The glob is case-insensitive and returns the on-disk spelling, so `Terraform/TEAM-x` cds to `terraform/team-x`.
 # - An exact-case hit wins outright; otherwise exactly one case-insensitive match is required, never a guess.
 # - The anchor stays literal, so only the part the user typed is matched without case.
 _hop_literal_target() {
@@ -177,7 +177,7 @@ _hop_literal_fields() {
 }
 
 # _hop_elsewhere <word> <root> -> 1 when no other repo or workspace holds the path; else 0, with _hop_st the call's status.
-# - T0 again, for a path typed outside the repo it lives in: `terraform/x` from ~, or `configuration/terraform/x`.
+# - T0 again, for a path typed outside the repo it lives in: `terraform/x` from ~, or `monorepo/terraform/x`.
 # - Every repo _hop_repos knows and every workspace root is an anchor, minus $PWD and root for the path as typed, which T0 already tried.
 # - A path may start with a repo's own name, which works whether or not a workspace holds that repo.
 # - Each anchor costs one case-insensitive glob, and no other repo's rows are ever enumerated.
@@ -387,7 +387,7 @@ _hop_git_has() {
 	[[ $p == *" refs/heads/${b}"$'\n'* || $p == *" refs/remotes/origin/${b}"$'\n'* ]]
 }
 
-# _hop_sort_bytes <string...> -> reply is the strings in byte order, so `configuration` sorts before `configuration.old`.
+# _hop_sort_bytes <string...> -> reply is the strings in byte order, so `monorepo` sorts before `monorepo.old`.
 # - (o) collates by locale, and a glibc locale that skips punctuation puts the longer name first.
 _hop_sort_bytes() {
 	emulate -L zsh
@@ -439,7 +439,7 @@ _hop_abbrevs() {
 }
 
 # _hop_compound <token> -> 0 with reply the two or three vocabulary words, 3 chars or more each, the token runs together.
-# - `externaldns` is external dns, and `securitytoolingprod` is security tooling prod.
+# - `externalapi` is external api, and `settlementsvcsprod` is settlement svcs prod.
 # - The longest first word wins, and two words before three.
 _hop_compound() {
 	emulate -L zsh
@@ -468,8 +468,8 @@ _hop_compound() {
 }
 
 # _hop_prune <alt...> -> reply is the alternatives that hold no other one, so an fzf OR group matches the same rows.
-# - Under --exact a row holding name016 already holds github-actions, so the longer one only adds noise.
-# - Unpruned, `githubactions` opened on a ten-way OR group that was the picker query and the header both.
+# - Under --exact a row holding build-pipelines-deploy-auth already holds build-pipelines, so the longer one only adds noise.
+# - Unpruned, a run-together query like `buildpipelines` opens on a ten-way OR group that is the picker query and the header both.
 _hop_prune() {
 	emulate -L zsh
 	local a b
@@ -487,11 +487,11 @@ _hop_prune() {
 # - A short env word no word contains reads as its long form before anything else; see _HOP_ENV_WORDS.
 # - Any other token no word contains gets typo fixes: zsh's approximate glob, 1 error, or 2 from 8 chars, transposition counted once.
 # - A token with neither is split into the words it runs together, else gets the words it abbreviates to.
-# - The split comes first: `externaldns` had abbreviated to extras, and the external-dns rows were never offered.
-# - Typo before abbreviation, and a word the token merely starts with is refused, fixed `rotuemaster`.
-# - That had read as roster|raster, and `routemastr` as route.
-# - Only wide abbreviates a token some word already contains, so `name116-prod` stays T2a instead of gaining raster.
-# - wide abbreviates each typo fix too, so `acount` reaches acct through account.
+# - The split comes first: abbreviating a run-together token first reaches an unrelated word, and the rows it names are never offered.
+# - Typo before abbreviation, and a word the token merely starts with is refused.
+# - Otherwise a misspelt word reads as an unrelated word it abbreviates to, or as a shorter word it starts with.
+# - Only wide abbreviates a token some word already contains, so `postmaster-prod` stays T2a instead of gaining poster.
+# - wide abbreviates each typo fix too, so `sevices` reaches svcs through services.
 # - _hop_resolve asks for wide only when the narrow rewrite matched nothing, which is what keeps `account -> acct`.
 # - A token nothing explains fails the whole rewrite, so a nonsense word is never invented into a match.
 # - approx is 0 when every token survived unchanged, which is T2a: a separator or case change only.
@@ -629,8 +629,8 @@ _hop_ancestors() {
 }
 
 # _hop_aligned <dir-rel> <term...> -> 0 when every term names a whole token run of the dir, one of them its last segment.
-# - This is J2's test: `kub` inside kubernetes/ and `curity-tooling-prod/env-pr` must not jump.
-# - `sec-tools-prod` inside name012/ and `infrastructure dev` may.
+# - This is J2's test: `kub` inside kubernetes/ and `ttlement-svcs-prod/tier-pr` must not jump.
+# - `settlement-svcs-prod` inside team-settlement-svcs-prod/ and `infrastructure dev` may.
 _hop_aligned() {
 	emulate -L zsh
 	setopt local_options extended_glob
@@ -646,7 +646,7 @@ _hop_aligned() {
 }
 
 # _hop_coherence <query> <row...> -> reply is the rows, stably bucketed by how many query terms one rel segment holds.
-# - It lifts `acct sec prod`'s name012 units above secor and secrets, which match one term per segment.
+# - It lifts `team set prod`'s team-settlement-svcs-prod units above setup and settings, which match one term per segment.
 # - An OR group counts once and a negated term never counts; measured 0.3ms at 6 rows and 12ms at 669.
 # - It orders the picker on open only: fzf's own ranking returns at the first keystroke.
 _hop_coherence() {
@@ -807,7 +807,7 @@ _hop_decide_jump() {
 	fi
 	# J3: whatever the display-only matcher hop shipped with jumped to, it still jumps to.
 	# - Unless another match has a clipped column: its display only hid the words, so one display hit is not one target.
-	# - `security vpc` had jumped into the prod vpc, because the staging scope showed as …urity-tooling-staging.
+	# - Without that, `settlement vpc` would jump into the prod vpc, because the staging scope shows as …ttlement-svcs-staging.
 	# - A clipped name its rel spells out whole is matched whole instead, so `ml dev` still jumps with a narrow name column.
 	if _hop_match "$eq" "${(F)M}" --nth=1 && (( $#reply == 1 )); then
 		local hit=${reply[1]} m
@@ -834,7 +834,7 @@ _hop_decide_jump() {
 	fi
 	[[ $jump == unique ]] && return 0
 
-	# J0, the workspace and repo levels only: one row's name is the whole query, so `configuration` skips its retired copies.
+	# J0, the workspace and repo levels only: one row's name is the whole query, so `monorepo` skips its retired copies.
 	# - Never in a repo, where a helm release, a tg unit and a service file can all share one name.
 	if [[ -z $root && $tier == T1 ]] && (( ! opq )) && [[ $eq != *[[:space:]]* ]]; then
 		local -a named
@@ -1082,7 +1082,7 @@ _hop_term_eq() {
 
 # _hop_word_unread <word> <rows-text> -> 0 when no row holds the word as a whole token of its name line or its rel.
 # - Tokens split on whitespace and / - _ ., as _hop_vocab_build splits a rel.
-# - A substring test kept `conf` a plain word in configuration, because every name120 row holds it.
+# - A substring test would keep `conf` a plain word wherever an app-config row holds it.
 _hop_word_unread() {
 	emulate -L zsh
 	setopt local_options extended_glob

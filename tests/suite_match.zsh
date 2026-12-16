@@ -102,15 +102,15 @@ MT_NONSENSE=(${MT_NONSENSE:#})
 
 typeset q
 for q in \
-	terraform/name012 Terraform/name012 \
-	terraform/name012/name169/us-east-1/vpc kubernetes/services/monitoring/grafana.yaml \
-	./sandbox/abg terraform/nope/x name012/name169 curity-tooling-prod/env-pr \
-	sec-tools-prod sec-tools-Prod security_tooling_prod 'acct sec prod' terraform/account-security terraform/acount-security \
-	securty-tooling-prod secuirty-tooling-prod routemaxter rotuemaster routemastr name116-prod externaldns securitytoolingprod kps kpstack kubeprom \
-	vpc Vpc 'TG vpc' tg name262 helm kub kubernetes values 'eks security' 'vpc security !staging' '^vpc' \
-	'acct sec prd' stg prod_vpc 'trust prod' 'security vpc' 'infrastructure dev' 'data prod' 'active infrastructure' monitoring/grafana abg zzqx zzzz 'vpc zzqx' thanos \
-	'kps zzqx' 'routemaxter kps zzqx' 'name116 dev' \
-	"'sec-tools-prod" 'securty-tooling-prod$' '^terraform/team-securty' secutiry-tooling-prod \
+	terraform/team-settlement-svcs-prod Terraform/TEAM-Settlement-Svcs-Prod \
+	terraform/team-settlement-svcs-prod/tier-prod/us-east-1/vpc kubernetes/services/monitoring/uptime.yaml \
+	./sandbox/abg terraform/nope/x team-settlement-svcs-prod/tier-prod ttlement-svcs-prod/tier-pr \
+	settlement-svcs-prod Settlement-Svcs-Prod settlement_svcs_prod 'team set prod' terraform/services-settlement terraform/sevices-settlement \
+	settlment-svcs-prod settelment-svcs-prod postmaxter psotmaster postmastr postmaster-prod externalapi settlementsvcsprod kps kpstack kubepuls \
+	vpc Vpc 'TG vpc' tg nomad helm kub kubernetes values 'eks settlement' 'vpc settlement !staging' '^vpc' \
+	'team set prd' stg prod_vpc 'abuse prod' 'settlement vpc' 'infrastructure dev' 'data prod' 'active infrastructure' monitoring/uptime abg zzqx zzzz 'vpc zzqx' tracer \
+	'kps zzqx' 'postmaxter kps zzqx' 'postmaster dev' \
+	"'settlement-svcs-prod" 'settlment-svcs-prod$' '^terraform/team-settlment' setltemnet-svcs-prod setitgns \
 	"${MT_NONSENSE[@]}"; do
 	mt_case "$q"
 done
@@ -119,20 +119,20 @@ mt_case .. sandbox/alpha-beta-gamma
 mt_case ../ sandbox/alpha-beta-gamma
 mt_case . terraform
 mt_case ./ terraform
-mt_case /name262 terraform
+mt_case /nomad terraform
 mt_case modules/ terraform
-mt_case name262/services terraform
-mt_case monitoring/grafana . open
-mt_case sec-tools-prod . cd unique
-mt_case 'eks security' . cd unique
-mt_case 'eks security' . cd never
-mt_case terraform/name012 . cd never
-mt_case vpc terraform/name042 cd auto c
-mt_case infrastructure terraform/name042/name169 cd auto c
-mt_case infrastructure terraform/name042/name169
-mt_case 'team-l[a]b*#/name169'
-mt_case name169 'terraform/team-l[a]b*#' cd auto c
-mt_case terrafrom/team-securty-tooling-prd
+mt_case nomad/services terraform
+mt_case monitoring/uptime . open
+mt_case settlement-svcs-prod . cd unique
+mt_case 'eks settlement' . cd unique
+mt_case 'eks settlement' . cd never
+mt_case terraform/team-settlement-svcs-prod . cd never
+mt_case vpc terraform/team-infrastructure cd auto c
+mt_case infrastructure terraform/team-infrastructure/tier-prod cd auto c
+mt_case infrastructure terraform/team-infrastructure/tier-prod
+mt_case 'team-l[a]b*#/tier-prod'
+mt_case tier-prod 'terraform/team-l[a]b*#' cd auto c
+mt_case terrafrom/team-settlment-svcs-prd
 mt_case wvlomp/qarnix
 mt_case fixrepo/zqvelt/morpan
 
@@ -209,32 +209,32 @@ mt_pick() {
 	assert_eq ok "${reply[17]}" "the candidates are not exactly fzf's own rows for: ${reply[15]}"
 }
 
-typeset SP=terraform/name012
-typeset IP=terraform/name042/name169/us-east-1
+typeset SP=terraform/team-settlement-svcs-prod
+typeset IP=terraform/team-infrastructure/tier-prod/us-east-1
 
 # ---------------------------------------------------------------------------
 # T0: a literal path, before any matching.
 # ---------------------------------------------------------------------------
-mt_jump 'jump T0 path' "$SP/" terraform/name012
-mt_jump 'jump T0 path' "$SP/" Terraform/name012
-mt_get Terraform/name012
+mt_jump 'jump T0 path' "$SP/" terraform/team-settlement-svcs-prod
+mt_jump 'jump T0 path' "$SP/" Terraform/TEAM-Settlement-Svcs-Prod
+mt_get Terraform/TEAM-Settlement-Svcs-Prod
 assert_eq "$MT_REPO/$SP" "${reply[9]}" 'the cd target must be spelled the way the disk spells it'
-mt_jump 'jump T0 path' "$SP/name169/us-east-1/vpc/" terraform/name012/name169/us-east-1/vpc
-mt_jump 'jump T0 path' kubernetes/services/monitoring/grafana.yaml kubernetes/services/monitoring/grafana.yaml
-mt_get kubernetes/services/monitoring/grafana.yaml
+mt_jump 'jump T0 path' "$SP/tier-prod/us-east-1/vpc/" terraform/team-settlement-svcs-prod/tier-prod/us-east-1/vpc
+mt_jump 'jump T0 path' kubernetes/services/monitoring/uptime.yaml kubernetes/services/monitoring/uptime.yaml
+mt_get kubernetes/services/monitoring/uptime.yaml
 assert_eq "$MT_REPO/kubernetes/services/monitoring" "${reply[9]}" 'a file target cds to its parent'
-assert_eq "$MT_REPO/kubernetes/services/monitoring/grafana.yaml" "${reply[10]}" 'and previews the file itself'
+assert_eq "$MT_REPO/kubernetes/services/monitoring/uptime.yaml" "${reply[10]}" 'and previews the file itself'
 mt_jump 'jump T0 path' sandbox/abg/ ./sandbox/abg
 mt_jump 'jump T0 path' sandbox/abg/ ../abg sandbox/alpha-beta-gamma
 mt_jump 'jump T0 path' sandbox/ .. sandbox/alpha-beta-gamma
 mt_jump 'jump T0 path' sandbox/ ../ sandbox/alpha-beta-gamma
 mt_jump 'jump T0 path' terraform/ . terraform
 mt_jump 'jump T0 path' terraform/ ./ terraform
-mt_jump 'jump T0 path' name262/ /name262 terraform
+mt_jump 'jump T0 path' nomad/ /nomad terraform
 mt_jump 'jump T0 path' terraform/modules/ modules/ terraform
 mt_get modules/ terraform
 assert_eq "$MT_REPO/terraform/modules" "${reply[9]}" '$PWD comes first, so the subtree beats the root-level modules/'
-mt_jump 'jump T0 path' name262/services/ name262/services terraform
+mt_jump 'jump T0 path' nomad/services/ nomad/services terraform
 
 t 'resolve: terraform/nope/x falls through to the matcher'
 mt_get terraform/nope/x
@@ -242,10 +242,10 @@ assert_ne T0 "${reply[7]}" 'a path that does not exist is not a literal target'
 assert_eq none "${reply[6]}"
 
 # Pinned as reported: three typos in a real account path, which must read back as that account and never jump.
-mt_pick T2 - "$SP/" terrafrom/team-securty-tooling-prd
-mt_get terrafrom/team-securty-tooling-prd
-assert_eq 'terraform acct security tooling prod' "${reply[15]}"
-assert_eq 'no exact match for: terrafrom/team-securty-tooling-prd (showing: terraform acct security tooling prod)' "${reply[16]}"
+mt_pick T2 - "$SP/" terrafrom/team-settlment-svcs-prd
+mt_get terrafrom/team-settlment-svcs-prd
+assert_eq 'terraform team settlement svcs prod' "${reply[15]}"
+assert_eq 'no exact match for: terrafrom/team-settlment-svcs-prd (showing: terraform team settlement svcs prod)' "${reply[16]}"
 
 t 'resolve: a path no row is close to is NONE, which is the only verdict that looks in other repos'
 mt_get wvlomp/qarnix
@@ -254,108 +254,110 @@ mt_get fixrepo/zqvelt/morpan
 assert_eq 'none T4' "${reply[6]} ${reply[7]}" 'and on this one too'
 
 t 'resolve: a literal path under HOP_JUMP=never opens the picker instead'
-mt_get terraform/name012 . cd never
+mt_get terraform/team-settlement-svcs-prod . cd never
 assert_eq pick "${reply[6]}" 'never means never, even for a path'
 
 # ---------------------------------------------------------------------------
 # T1, and the jump rules.
 # ---------------------------------------------------------------------------
-mt_jump 'jump T1 dir' "$SP/name169/" name012/name169
-mt_pick T1 - "$SP/name169/" curity-tooling-prod/env-pr
-mt_jump 'jump T1 dir' "$SP/" sec-tools-prod
-mt_get sec-tools-prod
-assert_eq "hop: sec-tools-prod -> $SP/ (all 3 matches are under it)" "${reply[16]}" 'J2 announces itself on stderr'
-mt_jump 'jump T1 dir' "$SP/" sec-tools-Prod
-mt_jump 'jump T2a dir' "$SP/" security_tooling_prod
-mt_get security_tooling_prod
-assert_contains "${reply[16]}" '(read as: security tooling prod)' 'a rewritten jump says what it read'
+mt_jump 'jump T1 dir' "$SP/tier-prod/" team-settlement-svcs-prod/tier-prod
+mt_pick T1 - "$SP/tier-prod/" ttlement-svcs-prod/tier-pr
+mt_jump 'jump T1 dir' "$SP/" settlement-svcs-prod
+mt_get settlement-svcs-prod
+assert_eq "hop: settlement-svcs-prod -> $SP/ (all 3 matches are under it)" "${reply[16]}" 'J2 announces itself on stderr'
+mt_jump 'jump T1 dir' "$SP/" Settlement-Svcs-Prod
+mt_jump 'jump T2a dir' "$SP/" settlement_svcs_prod
+mt_get settlement_svcs_prod
+assert_contains "${reply[16]}" '(read as: settlement svcs prod)' 'a rewritten jump says what it read'
 
-mt_pick T1 7 "$SP/" 'acct sec prod'
-t 'resolve: acct sec prod puts the account dir first, then its own units'
-mt_get 'acct sec prod'
+mt_pick T1 7 "$SP/" 'team set prod'
+t 'resolve: team set prod puts the account dir first, then its own units'
+mt_get 'team set prod'
 assert_eq 1 "${reply[13]}" 'the account dir is the one injected ancestor'
 typeset -a MT_TOP=("${(@s:,:)reply[14]}")
 assert_eq 4 ${#MT_TOP} 'the runner reports the first four rows'
 assert_eq 0 ${#${(@)MT_TOP[2,4]:#$SP/*}} "rows 2-4 must be under the account dir: ${(j:, :)MT_TOP}"
 
-mt_pick T2 7 "$SP/" terraform/account-security
-mt_get terraform/account-security
-assert_eq 'terraform account | acct security' "${reply[15]}" 'the picker opens on the rewrite, which is what the rows matched'
-assert_eq 'terraform/name007/' "${${reply[14]#*,}%%,*}" 'row 2 is the staging account dir'
-assert_contains "${reply[16]}" 'no exact match for: terraform/account-security' 'the header says the query was rewritten'
-mt_pick T2 7 "$SP/" terraform/acount-security
-mt_get terraform/acount-security
-assert_eq 'terraform account | acct security' "${reply[15]}" 'a typo fix is abbreviated too, so acount reaches acct through account'
+mt_pick T2 7 "$SP/" terraform/services-settlement
+mt_get terraform/services-settlement
+assert_eq 'terraform services | svcs settlement' "${reply[15]}" 'the picker opens on the rewrite, which is what the rows matched'
+assert_eq 'terraform/team-settlement-svcs-staging/' "${${reply[14]#*,}%%,*}" 'row 2 is the staging account dir'
+assert_contains "${reply[16]}" 'no exact match for: terraform/services-settlement' 'the header says the query was rewritten'
+mt_pick T2 7 "$SP/" terraform/sevices-settlement
+mt_get terraform/sevices-settlement
+assert_eq 'terraform services | svcs settlement' "${reply[15]}" 'a typo fix is abbreviated too, so sevices reaches svcs through services'
 
 typeset w
-for w in securty-tooling-prod secuirty-tooling-prod; do
+for w in settlment-svcs-prod settelment-svcs-prod; do
 	mt_pick T2 4 "$SP/" "$w"
 	mt_get "$w"
-	assert_eq 'security tooling prod' "${reply[15]}"
+	assert_eq 'settlement svcs prod' "${reply[15]}"
 done
-# Eight letters or more allow two edits, and secutiry is two transpositions from security.
-mt_pick T2 4 "$SP/" secutiry-tooling-prod
-for w in routemaxter rotuemaster routemastr; do
+# Eight letters allow two edits, and setitgns is two transpositions from settings, so this pins the cut-off at 8.
+mt_pick T2 2 - setitgns
+mt_get setitgns
+assert_eq settings "${reply[15]}"
+for w in postmaxter psotmaster postmastr; do
 	mt_pick T2 2 - "$w"
 	mt_get "$w"
-	assert_eq name116 "${reply[15]}" 'typo first, abbreviation only when there is no typo fix'
+	assert_eq postmaster "${reply[15]}" 'typo first, abbreviation only when there is no typo fix'
 done
-mt_jump 'jump T2a single' "$IP/name116/" name116-prod
-mt_get name116-prod
-assert_eq 'name116 prod' "${reply[15]}" 'a word the rows already hold is never abbreviated, so name064 is not offered'
-assert_eq "hop: name116-prod -> $IP/name116/ (read as: name116 prod)" "${reply[16]}" 'a T2a jump says how it read the words, since they were split apart'
+mt_jump 'jump T2a single' "$IP/postmaster/" postmaster-prod
+mt_get postmaster-prod
+assert_eq 'postmaster prod' "${reply[15]}" 'a word the rows already hold is never abbreviated, so poster-gallery is not offered'
+assert_eq "hop: postmaster-prod -> $IP/postmaster/ (read as: postmaster prod)" "${reply[16]}" 'a T2a jump says how it read the words, since they were split apart'
 mt_pick T2a 3 - prod_vpc
 mt_get prod_vpc
 assert_eq 'no exact match for: prod_vpc (read as: prod vpc)' "${reply[16]}" 'a T2a pick opens on a query the user did not type, so the header says why'
 # A token run together from vocabulary words is read as those words, and still only offered.
-mt_pick T2 2 kubernetes/values/external-dns/ externaldns
-mt_get externaldns
-assert_eq 'external dns' "${reply[15]}"
-mt_pick T2 4 "$SP/" securitytoolingprod
-mt_get securitytoolingprod
-assert_eq 'security tooling prod' "${reply[15]}" 'three words run together split into three terms'
+mt_pick T2 2 kubernetes/values/external-api/ externalapi
+mt_get externalapi
+assert_eq 'external api' "${reply[15]}"
+mt_pick T2 4 "$SP/" settlementsvcsprod
+mt_get settlementsvcsprod
+assert_eq 'settlement svcs prod' "${reply[15]}" 'three words run together split into three terms'
 # An env word shortened past what a typo fix reaches reads as its long form, and only opens the picker.
-mt_pick T2 7 "$SP/" 'acct sec prd'
-mt_get 'acct sec prd'
-assert_eq 'acct sec prod' "${reply[15]}"
+mt_pick T2 7 "$SP/" 'team set prd'
+mt_get 'team set prd'
+assert_eq 'team set prod' "${reply[15]}"
 mt_pick T2 - - stg
 mt_get stg
 assert_eq staging "${reply[15]}" 'stg is four letters short of staging, so only the env word map reaches it'
-for w in kps kpstack kubeprom; do
-	mt_pick T3 2 kubernetes/values/kube-prometheus-stack/ "$w"
+for w in kps kpstack kubepuls; do
+	mt_pick T3 2 kubernetes/values/kube-pulse-stack/ "$w"
 done
 
 mt_pick T1 5 - vpc
 mt_pick T1 5 - Vpc
 mt_pick T1 5 - 'TG vpc'
-for w in tg name262 helm; do
+for w in tg nomad helm; do
 	mt_pick T1 - - "$w"
 done
 mt_pick T1 - - kub
 mt_jump 'jump T1 dir' kubernetes/ kubernetes
 mt_jump 'jump T1 dir' kubernetes/values/ values
-mt_jump 'jump T1 single' "$SP/name169/us-east-1/eks/" 'eks security'
-mt_jump 'jump T1 single' "$SP/name169/us-east-1/vpc/" 'vpc security !staging'
+mt_jump 'jump T1 single' "$SP/tier-prod/us-east-1/eks/" 'eks settlement'
+mt_jump 'jump T1 single' "$SP/tier-prod/us-east-1/vpc/" 'vpc settlement !staging'
 mt_pick T1 5 - '^vpc'
 mt_get '^vpc'
 assert_eq 0 "${reply[13]}" 'an operator query is the user'"'"'s own fzf syntax, so nothing is synthesised'
 # The control for that: without the guard, an ancestor matching the quoted term would be injected here.
-mt_pick T1 3 - "'sec-tools-prod"
-mt_get "'sec-tools-prod"
+mt_pick T1 3 - "'settlement-svcs-prod"
+mt_get "'settlement-svcs-prod"
 assert_eq 0 "${reply[13]}" 'a quoted term is fzf syntax, so the account dir it names is not added'
-for w in 'securty-tooling-prod$' '^terraform/team-securty'; do
+for w in 'settlment-svcs-prod$' '^terraform/team-settlment'; do
 	t "resolve: ${w} is fzf syntax, so its typo is left for the user to fix"
 	mt_get "$w"
 	assert_eq 'none T4' "${reply[6]} ${reply[7]}" 'an operator query is never rewritten'
 done
-mt_jump 'jump T1 display' terraform/name042/name203/us-east-1/vpc/ 'infrastructure dev'
+mt_jump 'jump T1 display' terraform/team-infrastructure/tier-dev/us-east-1/vpc/ 'infrastructure dev'
 # One display hit is not one target when another match's display column is clipped: there the words were only hidden.
-mt_pick T1 2 - 'security vpc'
-mt_pick T1 3 - 'trust prod'
+mt_pick T1 2 - 'settlement vpc'
+mt_pick T1 3 - 'abuse prod'
 mt_pick T1 - - 'data prod'
 mt_pick T1 2 - 'active infrastructure'
-mt_jump 'jump T1 onedir' kubernetes/services/monitoring/ monitoring/grafana
-mt_pick T1 2 - monitoring/grafana . open
+mt_jump 'jump T1 onedir' kubernetes/services/monitoring/ monitoring/uptime
+mt_pick T1 2 - monitoring/uptime . open
 mt_jump 'jump T1 single' sandbox/abg/ abg
 
 t 'resolve: abg is exact-unique, and only because of --exact'
@@ -374,18 +376,18 @@ mt_pick relaxed 5 - 'vpc zzqx'
 mt_get 'vpc zzqx'
 assert_eq 'ignored: zzqx' "${reply[16]}"
 # A kept word is read by whichever tier reads it alone, so a T3-only word survives the relaxed rerun.
-mt_pick relaxed 2 kubernetes/values/kube-prometheus-stack/ 'kps zzqx'
+mt_pick relaxed 2 kubernetes/values/kube-pulse-stack/ 'kps zzqx'
 mt_get 'kps zzqx'
 assert_eq 'ignored: zzqx' "${reply[16]}"
-assert_eq kube-prometheus-stack "${reply[15]}"
+assert_eq kube-pulse-stack "${reply[15]}"
 # Words read by different tiers that no row holds together keep every row that holds all of them but one.
-mt_pick relaxed 4 - 'routemaxter kps zzqx'
-mt_get 'routemaxter kps zzqx'
-assert_eq 'ignored: zzqx, and one of: routemaxter, kps' "${reply[16]}"
-assert_eq 'name116 | kube-prometheus-stack' "${reply[15]}"
-mt_pick relaxed 3 "terraform/name042/name203/us-east-1/vpc/" 'name116 dev'
-mt_get 'name116 dev'
-assert_eq 'ignored: one of: name116, dev' "${reply[16]}" 'every word matches alone, so dropping one is what finds the rows'
+mt_pick relaxed 4 - 'postmaxter kps zzqx'
+mt_get 'postmaxter kps zzqx'
+assert_eq 'ignored: zzqx, and one of: postmaxter, kps' "${reply[16]}"
+assert_eq 'postmaster | kube-pulse-stack' "${reply[15]}"
+mt_pick relaxed 3 "terraform/team-infrastructure/tier-dev/us-east-1/vpc/" 'postmaster dev'
+mt_get 'postmaster dev'
+assert_eq 'ignored: one of: postmaster, dev' "${reply[16]}" 'every word matches alone, so dropping one is what finds the rows'
 assert_eq 0 "${reply[13]}" 'an ancestor holding one word alone is never injected'
 
 t 'resolve: _hop_hits answers in zsh exactly as fzf --filter does, word by word'
@@ -400,7 +402,7 @@ _hop_rels_of \"\${all[@]}\"
 rels=(\"\${reply[@]}\")
 _hop_text_build
 [[ -n \$_hop_text ]] || print -r -- 'no text'
-for w in vpc VPC prod tg name262 'l[a]b' 'b*#' us-east zzqx sbx abg name116 'name116 | zzqx' 'zzqx | qqzz' ${(j: :)${(q)MT_NONSENSE[@]}}; do
+for w in vpc VPC prod tg nomad 'l[a]b' 'b*#' us-east zzqx sbx abg postmaster 'postmaster | zzqx' 'zzqx | qqzz' ${(j: :)${(q)MT_NONSENSE[@]}}; do
 	_hop_hits \"\$w\" \"\$rows\"
 	integer zs=\$?
 	_hop_match \"\$w\" \"\$rows\"
@@ -426,16 +428,16 @@ assert_eq 'relaxed 3' "$MT_FORKS" 'T1, the rerun on vpc and the ancestor rows; z
 # ---------------------------------------------------------------------------
 # HOP_JUMP, and -c.
 # ---------------------------------------------------------------------------
-mt_pick T1 - "$SP/" sec-tools-prod . cd unique
-mt_jump 'jump T1 single' "$SP/name169/us-east-1/eks/" 'eks security' . cd unique
-mt_pick T1 1 - 'eks security' . cd never
+mt_pick T1 - "$SP/" settlement-svcs-prod . cd unique
+mt_jump 'jump T1 single' "$SP/tier-prod/us-east-1/eks/" 'eks settlement' . cd unique
+mt_pick T1 1 - 'eks settlement' . cd never
 
-mt_pick T1 2 - vpc terraform/name042 cd auto c
-# Without the -c filter, name042/ above $PWD would be injected, and J2 would jump OUT of the subtree.
-mt_pick T1 8 terraform/name042/name169/us-east-1/ infrastructure terraform/name042/name169 cd auto c
+mt_pick T1 2 - vpc terraform/team-infrastructure cd auto c
+# Without the -c filter, team-infrastructure/ above $PWD would be injected, and J2 would jump OUT of the subtree.
+mt_pick T1 8 terraform/team-infrastructure/tier-prod/us-east-1/ infrastructure terraform/team-infrastructure/tier-prod cd auto c
 t 'resolve: -c keeps every candidate and every injected ancestor inside $PWD'
 typeset -a MT_C=() MT_OUT_C=()
-for w in 'vpc	terraform/name042' 'infrastructure	terraform/name042/name169'; do
+for w in 'vpc	terraform/team-infrastructure' 'infrastructure	terraform/team-infrastructure/tier-prod'; do
 	mt_get "${w%%$'\t'*}" "${w#*$'\t'}" cd auto c
 	MT_C=("${(@s:,:)reply[14]}")
 	MT_C=(${MT_C:#})
@@ -443,14 +445,14 @@ for w in 'vpc	terraform/name042' 'infrastructure	terraform/name042/name169'; do
 	MT_OUT_C=(${MT_C:#${w#*$'\t'}/*})
 	assert_eq 0 ${#MT_OUT_C} "a row escaped the -c subtree: ${(j:, :)MT_C}"
 done
-mt_get infrastructure terraform/name042/name169
+mt_get infrastructure terraform/team-infrastructure/tier-prod
 MT_C=("${(@s:,:)reply[14]}")
-assert_ne 0 ${MT_C[(Ie)terraform/name042/]} "the control: without -c the account dir above \$PWD is offered: ${(j:, :)MT_C}"
+assert_ne 0 ${MT_C[(Ie)terraform/team-infrastructure/]} "the control: without -c the account dir above \$PWD is offered: ${(j:, :)MT_C}"
 
 # A typed term holding [ ] * # is still literal text, both in the J2 tests and in the -c ancestor filter.
-mt_jump 'jump T1 dir' 'terraform/team-l[a]b*#/name169/' 'team-l[a]b*#/name169'
-mt_jump 'jump T1 dir' 'terraform/team-l[a]b*#/name169/' name169 'terraform/team-l[a]b*#' cd auto c
-mt_get name169 'terraform/team-l[a]b*#' cd auto c
+mt_jump 'jump T1 dir' 'terraform/team-l[a]b*#/tier-prod/' 'team-l[a]b*#/tier-prod'
+mt_jump 'jump T1 dir' 'terraform/team-l[a]b*#/tier-prod/' tier-prod 'terraform/team-l[a]b*#' cd auto c
+mt_get tier-prod 'terraform/team-l[a]b*#' cd auto c
 assert_eq 1 "${reply[13]}" 'the env dir under a -c dir named with [ ] * # is the injected ancestor'
 
 t '_hop_ancestors walks every strict ancestor, drops dirs already matched, and honours the -c subtree'
@@ -461,24 +463,24 @@ _hop_ancestors t t/a/x/ t/a/y/ t/ k/f.yaml
 print -rn -- "${(j: :)reply}"')" 't/ is itself a match, a file contributes its parent, and a ~ rel names nothing in the repo'
 
 t 'resolve: an OR group drops every alternative that holds a shorter one, which matches no extra row'
-assert_eq 'github_actions | github-actions' "$(hop_probe '
-typeset -a _hop_segs=(github_actions name014 name016 github-actions name027)
-_hop_loose gthbactions
+assert_eq 'build_pipelines | build-pipelines' "$(hop_probe '
+typeset -a _hop_segs=(build_pipelines build_pipelines_self_hosted build-pipelines-deploy-auth build-pipelines build-pipelines-runners)
+_hop_loose bldpipelines
 print -r -- "$REPLY"')" 'githubactions had opened on a ten-way OR group'
 
 # The kind-word guard decides only when every match sits under one dir, so it gets rows where that holds.
-# - In the full fixture `name262` also matches a terraform unit, which would keep it a pick with no guard at all.
+# - In the full fixture `nomad` also matches a terraform unit, which would keep it a pick with no guard at all.
 typeset MT_KIND
 MT_KIND=$(hop_probe "
 builtin cd -q -- ${(q)MT_REPO} || exit 96
 typeset _hop_res_verdict _hop_res_tier _hop_res_rule _hop_res_query _hop_res_note _hop_res_target
 typeset -i _hop_res_n _hop_res_m _hop_res_inj
 typeset -a _hop_res_rows reply
-_hop_resolve name262 \"\$(_hop_generate \$PWD dir name262)\" \$PWD cd auto
+_hop_resolve nomad \"\$(_hop_generate \$PWD dir nomad)\" \$PWD cd auto
 _hop_rels_of \"\${_hop_res_rows[@]}\"
 print -r -- \"\$_hop_res_verdict \${(j:,:)reply}\"")
 t 'resolve: a kind word never J2-jumps, even when every match sits under one dir'
-assert_eq 'pick name262/,name262/services/name116/' "$MT_KIND" '`name262` names the kind, so it is not a request for the name262/ dir'
+assert_eq 'pick nomad/,nomad/services/postmaster/' "$MT_KIND" '`nomad` names the kind, so it is not a request for the nomad/ dir'
 
 # ---------------------------------------------------------------------------
 # Properties over the whole table.
@@ -519,7 +521,7 @@ assert_eq $'vpc\t/r/vpc\t/r/vpc/main.tf\tterraform/vpc/' \
 # ---------------------------------------------------------------------------
 # MRU and legacy rows, each in a probe of its own.
 # ---------------------------------------------------------------------------
-fixture_histfile "$MT_REPO/$IP/vpc" "$MT_REPO/kubernetes/values/name095"
+fixture_histfile "$MT_REPO/$IP/vpc" "$MT_REPO/kubernetes/values/tracer-legacy"
 typeset MT_MRU
 MT_MRU=$(hop_probe "
 builtin cd -q -- ${(q)MT_REPO} || exit 96
@@ -528,7 +530,7 @@ typeset -i _hop_res_n _hop_res_m _hop_res_inj
 typeset -a _hop_res_rows reply
 typeset rows q
 rows=\$(_hop_rank \"\$(_hop_generate \$PWD \${=HOP_DEFAULT_KINDS//,/ })\")
-for q in vpc thanos; do
+for q in vpc tracer; do
 	_hop_resolve \$q \"\$rows\" \$PWD cd auto
 	_hop_rels_of \"\${_hop_res_rows[1]}\"
 	print -r -- \"\$q \$_hop_res_verdict \${reply[1]}\"
@@ -538,8 +540,8 @@ export HOP_HISTFILE=/dev/null
 t 'resolve: a visited vpc is the first picker row, and the verdict is still pick'
 assert_contains "$MT_MRU" "vpc pick $IP/vpc/" 'the MRU decides same-name ties, and never turns a pick into a jump'
 
-t 'resolve: the exact name thanos still outranks a visited name095'
-assert_contains "$MT_MRU" 'thanos pick kubernetes/values/thanos/' 'begin,chunk keeps the exact-name preference over the MRU'
+t 'resolve: the exact name tracer still outranks a visited tracer-legacy'
+assert_contains "$MT_MRU" 'tracer pick kubernetes/values/tracer/' 'begin,chunk keeps the exact-name preference over the MRU'
 
 typeset MT_LEG
 MT_LEG=$(hop_probe "
@@ -630,19 +632,19 @@ assert_contains "$MT_RUN" "PWD=${MT_R2[2]}" "the selection did not reach the cd:
 
 stub_fzf_select '' 1
 MT_STUB=$REPLY
-mt_pickrun "$MT_STUB" 'hop acct sec prod' >/dev/null
+mt_pickrun "$MT_STUB" 'hop team set prod' >/dev/null
 MT_IN=("${(@f)$(mt_slurp "$MT_STUB/stdin")}")
-t 'picker: acct sec prod opens with the synthetic account row first, still coloured'
+t 'picker: team set prod opens with the synthetic account row first, still coloured'
 assert_contains "${MT_IN[1]}" $'\t'"$MT_REPO/$SP"$'\t' 'row 1 is the injected account dir'
 assert_contains "${MT_IN[1]}" $'\e[2m'"$SP/"$'\e[0m' 'an injected row is a real row, dim rel and all'
 
 stub_fzf_select '' 1
 MT_STUB=$REPLY
-mt_pickrun "$MT_STUB" 'hop securty-tooling-prod' >/dev/null
+mt_pickrun "$MT_STUB" 'hop settlment-svcs-prod' >/dev/null
 mt_argv "$MT_STUB"
 t 'picker: a T2 pick opens on the rewrite, with a header saying so'
-assert_eq 1 ${#${(M)reply:#--query=security tooling prod}} 'the picker query must be what the rows matched'
-assert_contains "${(F)reply}" 'no exact match for: securty-tooling-prod (showing: security tooling prod)'
+assert_eq 1 ${#${(M)reply:#--query=settlement svcs prod}} 'the picker query must be what the rows matched'
+assert_contains "${(F)reply}" 'no exact match for: settlment-svcs-prod (showing: settlement svcs prod)'
 
 stub_fzf_select '' 1
 MT_STUB=$REPLY
@@ -679,25 +681,25 @@ assert_ne 0 ${#reply} 'the picker never ran, so the absence above means nothing'
 
 stub_fzf_select '' 1
 MT_STUB=$REPLY
-mt_pickrun "$MT_STUB" 'hop -p eks security' >/dev/null
+mt_pickrun "$MT_STUB" 'hop -p eks settlement' >/dev/null
 mt_argv "$MT_STUB"
 t 'picker: -p opens the picker despite a unique match'
-assert_eq 1 ${#${(M)reply:#--query=eks security}} 'the unique match jumped, so -p did nothing'
+assert_eq 1 ${#${(M)reply:#--query=eks settlement}} 'the unique match jumped, so -p did nothing'
 assert_eq 0 ${#${(M)reply:#--select-1}} 'with --select-1 the one row would accept itself and -p would be a no-op'
 
 stub_fzf_select '' 1
 MT_STUB=$REPLY
-mt_pickrun "$MT_STUB" 'hop sec-tools-prod' HOP_JUMP=unique >/dev/null
+mt_pickrun "$MT_STUB" 'hop settlement-svcs-prod' HOP_JUMP=unique >/dev/null
 mt_argv "$MT_STUB"
 t 'picker: HOP_JUMP=unique opens the picker where J2 would have jumped'
-assert_eq 1 ${#${(M)reply:#--query=sec-tools-prod}}
+assert_eq 1 ${#${(M)reply:#--query=settlement-svcs-prod}}
 
 t 'picker: an invalid HOP_JUMP warns once and behaves as auto'
 stub_fzf_select '' 1
 MT_STUB=$REPLY
-MT_RUN=$(mt_pickrun "$MT_STUB" 'hop eks security' HOP_JUMP=bogus)
+MT_RUN=$(mt_pickrun "$MT_STUB" 'hop eks settlement' HOP_JUMP=bogus)
 assert_contains "$MT_RUN" 'hop: HOP_JUMP=bogus is not one of auto, unique, never; using auto'
-assert_contains "$MT_RUN" "PWD=$MT_REPO/$SP/name169/us-east-1/eks" 'auto still jumps on the unique match'
+assert_contains "$MT_RUN" "PWD=$MT_REPO/$SP/tier-prod/us-east-1/eks" 'auto still jumps on the unique match'
 
 for w in 0.67.0 0.60.3; do
 	stub_fzf_select '' 1
@@ -717,11 +719,11 @@ done
 # ---------------------------------------------------------------------------
 # Built under the probe's $HOME, so every rel is the ~ form a real user sees.
 typeset MT_WSH=$HOP_FIX_HOME
-for w in name248/configuration name248/hop personal/notes personal/configuration-old personal/hop; do
+for w in work/monorepo work/hop personal/notes personal/monorepo-old personal/hop; do
 	mkdir -p -- "$MT_WSH/$w"
 	_hop_fix_git -C "$MT_WSH/$w" init -q -b main
 done
-typeset MT_WS="name248-ws=${MT_WSH}/name248:personal-ws=${MT_WSH}/personal"
+typeset MT_WS="work-ws=${MT_WSH}/work:personal-ws=${MT_WSH}/personal"
 
 # mt_headless <cwd> <hop-code> [VAR=value...] -> run hop with NO terminal, stderr and the final $PWD both printed.
 mt_headless() {
@@ -737,8 +739,8 @@ print -r -- \"st=\$? PWD=\$PWD\"" 2>&1
 }
 
 t 'workspaces: hop -w with a unique name jumps there'
-MT_RUN=$(mt_headless "$MT_REPO" 'hop -w name248' "HOP_WORKSPACES=$MT_WS")
-assert_contains "$MT_RUN" "st=0 PWD=$MT_WSH/name248"
+MT_RUN=$(mt_headless "$MT_REPO" 'hop -w work' "HOP_WORKSPACES=$MT_WS")
+assert_contains "$MT_RUN" "st=0 PWD=$MT_WSH/work"
 
 t 'workspaces: hop -w matching two workspaces names the count'
 MT_RUN=$(mt_headless "$MT_REPO" 'hop -w ws' "HOP_WORKSPACES=$MT_WS")
@@ -746,23 +748,23 @@ assert_contains "$MT_RUN" '2 targets matched the query: ws'
 assert_contains "$MT_RUN" "st=1 PWD=$MT_REPO"
 
 t 'workspaces: outside a repo, a name no workspace answers falls back to the repos'
-MT_RUN=$(mt_headless "$MT_WSH" 'hop configuration' "HOP_WORKSPACES=$MT_WS")
-assert_contains "$MT_RUN" "st=0 PWD=$MT_WSH/name248/configuration" 'hop configuration from ~ has to land on the repo'
-assert_contains "$MT_RUN" 'hop: configuration -> ~/name248/configuration/ (exact name; 1 other contains it)' \
-	'J0 skips configuration-old, so it says what it skipped'
+MT_RUN=$(mt_headless "$MT_WSH" 'hop monorepo' "HOP_WORKSPACES=$MT_WS")
+assert_contains "$MT_RUN" "st=0 PWD=$MT_WSH/work/monorepo" 'hop monorepo from ~ has to land on the repo'
+assert_contains "$MT_RUN" 'hop: monorepo -> ~/work/monorepo/ (exact name; 1 other contains it)' \
+	'J0 skips monorepo-old, so it says what it skipped'
 
 t 'workspaces: outside a repo, an exact repo match beats a workspace pick that ignored a word'
-MT_RUN=$(mt_headless "$MT_WSH" 'hop personal configuration' "HOP_WORKSPACES=$MT_WS")
-assert_contains "$MT_RUN" "st=0 PWD=$MT_WSH/personal/configuration-old" 'a relaxed workspace pick had hidden the one repo both words name'
+MT_RUN=$(mt_headless "$MT_WSH" 'hop personal monorepo' "HOP_WORKSPACES=$MT_WS")
+assert_contains "$MT_RUN" "st=0 PWD=$MT_WSH/personal/monorepo-old" 'a relaxed workspace pick had hidden the one repo both words name'
 
 t 'workspaces: the repo fallback resolves the repos once, not again inside the repo picker'
 fixture_tmpdir mtdbg
-MT_RUN=$(mt_headless "$MT_WSH" 'hop configuration' "HOP_WORKSPACES=$MT_WS" HOP_DEBUG=1 "HOP_DEBUG_LOG=$REPLY/log")
+MT_RUN=$(mt_headless "$MT_WSH" 'hop monorepo' "HOP_WORKSPACES=$MT_WS" HOP_DEBUG=1 "HOP_DEBUG_LOG=$REPLY/log")
 assert_eq 2 "$(grep -c ' resolve ' "$REPLY/log")" "one resolve over the workspaces and one over the repos: $(mt_slurp "$REPLY/log")"
 
 t 'repos: a name exactly one repo has jumps past the repos that only contain it'
-MT_RUN=$(mt_headless "$MT_REPO" 'hop -R configuration' "HOP_WORKSPACES=$MT_WS")
-assert_contains "$MT_RUN" "st=0 PWD=$MT_WSH/name248/configuration"
+MT_RUN=$(mt_headless "$MT_REPO" 'hop -R monorepo' "HOP_WORKSPACES=$MT_WS")
+assert_contains "$MT_RUN" "st=0 PWD=$MT_WSH/work/monorepo"
 
 t 'repos: a name two repos share exactly still opens the picker'
 MT_RUN=$(mt_headless "$MT_REPO" 'hop -R hop' "HOP_WORKSPACES=$MT_WS")
@@ -775,15 +777,15 @@ assert_contains "$MT_RUN" 'nothing matched the query: zzqx'
 assert_contains "$MT_RUN" "st=1 PWD=$MT_WSH"
 
 t 'repos: hop -R matches by the ~ rel'
-MT_RUN=$(mt_headless "$MT_REPO" 'hop -R name248/conf' "HOP_WORKSPACES=$MT_WS")
-assert_contains "$MT_RUN" "st=0 PWD=$MT_WSH/name248/configuration"
+MT_RUN=$(mt_headless "$MT_REPO" 'hop -R work/mono' "HOP_WORKSPACES=$MT_WS")
+assert_contains "$MT_RUN" "st=0 PWD=$MT_WSH/work/monorepo"
 
 # ---------------------------------------------------------------------------
 # hop()'s own T0 gate, which the table runner restates and so cannot test.
 # ---------------------------------------------------------------------------
 t 'T0 through hop: a path followed by more words is a query, not a path'
 MT_RUN=$(mt_headless "$MT_REPO" "hop $SP vpc")
-assert_contains "$MT_RUN" "st=0 PWD=$MT_REPO/$SP/name169/us-east-1/vpc" 'T0 only ever takes a one-word query'
+assert_contains "$MT_RUN" "st=0 PWD=$MT_REPO/$SP/tier-prod/us-east-1/vpc" 'T0 only ever takes a one-word query'
 
 t 'T0 through hop: -p and HOP_JUMP=never open the picker on a path instead of jumping'
 MT_RUN=$(mt_headless "$MT_REPO" "hop -p $SP")
@@ -814,8 +816,8 @@ MT_RUN=$(mt_headless "$MT_WSH" 'hop lit/deep' "HOP_WORKSPACES=$MT_WS")
 assert_contains "$MT_RUN" "st=0 PWD=$MT_WSH/lit/deep" 'outside a repo a path is $PWD-relative'
 
 t 'T0 through hop: inside a repo, a path the repo spells differently is still a typo, not a cross-repo lookup'
-MT_RUN=$(mt_headless "$MT_REPO" 'hop terrafrom/team-securty-tooling-prd')
-assert_contains "$MT_RUN" 'hop: no exact match for: terrafrom/team-securty-tooling-prd (read as: terraform acct security tooling prod)'
+MT_RUN=$(mt_headless "$MT_REPO" 'hop terrafrom/team-settlment-svcs-prd')
+assert_contains "$MT_RUN" 'hop: no exact match for: terrafrom/team-settlment-svcs-prd (read as: terraform team settlement svcs prod)'
 assert_contains "$MT_RUN" "hop: best matches: $SP/," 'the account dir is the first candidate'
 assert_contains "$MT_RUN" "st=1 PWD=$MT_REPO" 'a typo never jumps'
 
@@ -823,31 +825,31 @@ assert_contains "$MT_RUN" "st=1 PWD=$MT_REPO" 'a typo never jumps'
 # T0 in other repos: a path typed outside the repo that holds it.
 # ---------------------------------------------------------------------------
 # The workspace repos above are empty, so each path here is made in exactly the repos a case needs.
-typeset MT_CF=$MT_WSH/name248/configuration
-mkdir -p -- "$MT_CF/$SP" "$MT_CF/name012/name169" "$MT_CF/terraform/acount-security" "$MT_CF/wvlomp/qarnix" \
-	"$MT_WSH/name248/hop/shared/dir" "$MT_WSH/personal/hop/shared/dir" "$MT_WSH/name248/notes-dir/sub"
-print -r -- 'locals {}' > "$MT_CF/$SP/name032.hcl"
+typeset MT_CF=$MT_WSH/work/monorepo
+mkdir -p -- "$MT_CF/$SP" "$MT_CF/team-settlement-svcs-prod/tier-prod" "$MT_CF/terraform/sevices-settlement" "$MT_CF/wvlomp/qarnix" \
+	"$MT_WSH/work/hop/shared/dir" "$MT_WSH/personal/hop/shared/dir" "$MT_WSH/work/notes-dir/sub"
+print -r -- 'locals {}' > "$MT_CF/$SP/account.hcl"
 
 t 'elsewhere: outside any repo, a repo-relative path jumps into the one repo that has it, and says where'
 MT_RUN=$(mt_headless "$MT_WSH" "hop $SP" "HOP_WORKSPACES=$MT_WS")
 assert_contains "$MT_RUN" "st=0 PWD=$MT_CF/$SP"
-assert_contains "$MT_RUN" "hop: $SP -> ~/name248/configuration/$SP/ (found in configuration)"
+assert_contains "$MT_RUN" "hop: $SP -> ~/work/monorepo/$SP/ (found in monorepo)"
 
 t 'elsewhere: from a workspace root, the same path jumps the same way'
-MT_RUN=$(mt_headless "$MT_WSH/name248" "hop $SP" "HOP_WORKSPACES=$MT_WS")
+MT_RUN=$(mt_headless "$MT_WSH/work" "hop $SP" "HOP_WORKSPACES=$MT_WS")
 assert_contains "$MT_RUN" "st=0 PWD=$MT_CF/$SP"
 
 t 'elsewhere: a path that starts with its repo name jumps from outside any repo'
-MT_RUN=$(mt_headless "$MT_WSH" "hop configuration/$SP" "HOP_WORKSPACES=$MT_WS")
+MT_RUN=$(mt_headless "$MT_WSH" "hop monorepo/$SP" "HOP_WORKSPACES=$MT_WS")
 assert_contains "$MT_RUN" "st=0 PWD=$MT_CF/$SP"
-assert_contains "$MT_RUN" "hop: configuration/$SP -> ~/name248/configuration/$SP/ (found in configuration)"
-MT_RUN=$(mt_headless "$MT_WSH" "hop configuration/$SP" "HOP_REPOS=$MT_CF")
+assert_contains "$MT_RUN" "hop: monorepo/$SP -> ~/work/monorepo/$SP/ (found in monorepo)"
+MT_RUN=$(mt_headless "$MT_WSH" "hop monorepo/$SP" "HOP_REPOS=$MT_CF")
 assert_contains "$MT_RUN" "st=0 PWD=$MT_CF/$SP" 'the repo name works with no workspace holding the repo'
 
 t 'elsewhere: a workspace-relative path that names no repo jumps too, and says which workspace'
 MT_RUN=$(mt_headless "$MT_WSH" 'hop notes-dir/sub' "HOP_WORKSPACES=$MT_WS")
-assert_contains "$MT_RUN" "st=0 PWD=$MT_WSH/name248/notes-dir/sub"
-assert_contains "$MT_RUN" '(found in workspace name248-ws)'
+assert_contains "$MT_RUN" "st=0 PWD=$MT_WSH/work/notes-dir/sub"
+assert_contains "$MT_RUN" '(found in workspace work-ws)'
 
 t 'elsewhere: one repo reached by two spellings is one target, so it still jumps'
 ln -s -- "$MT_CF" "$MT_WSH/cflink"
@@ -855,7 +857,7 @@ MT_RUN=$(mt_headless "$MT_WSH" "hop $SP" "HOP_REPOS=$MT_CF:$MT_WSH/cflink")
 assert_contains "$MT_RUN" "st=0 PWD=$MT_CF/$SP" 'a symlinked copy of the same repo made a pick of one dir'
 
 t 'elsewhere: the wrong case lands on the on-disk spelling'
-MT_RUN=$(mt_headless "$MT_WSH" 'hop Terraform/name012' "HOP_WORKSPACES=$MT_WS")
+MT_RUN=$(mt_headless "$MT_WSH" 'hop Terraform/TEAM-Settlement-Svcs-Prod' "HOP_WORKSPACES=$MT_WS")
 assert_contains "$MT_RUN" "st=0 PWD=$MT_CF/$SP" 'the cd target must be spelled the way the disk spells it'
 
 t 'elsewhere: a path in no repo still says nothing matched'
@@ -864,8 +866,8 @@ assert_contains "$MT_RUN" 'nothing matched the query: zzqx/nothing'
 assert_contains "$MT_RUN" "st=1 PWD=$MT_WSH"
 
 t 'elsewhere: a misspelt path no repo has names the repo that holds its first dir'
-MT_RUN=$(mt_headless "$MT_WSH" 'hop terraform/team-securty-tooling-prd' "HOP_WORKSPACES=$MT_WS")
-assert_contains "$MT_RUN" 'hop: no repo has terraform/team-securty-tooling-prd, but terraform/ is in configuration; hop corrects a misspelt path from inside its repo.'
+MT_RUN=$(mt_headless "$MT_WSH" 'hop terraform/team-settlment-svcs-prd' "HOP_WORKSPACES=$MT_WS")
+assert_contains "$MT_RUN" 'hop: no repo has terraform/team-settlment-svcs-prd, but terraform/ is in monorepo; hop corrects a misspelt path from inside its repo.'
 assert_contains "$MT_RUN" "st=1 PWD=$MT_WSH"
 MT_RUN=$(mt_headless "$MT_WSH" 'hop zzqx/nothing' "HOP_WORKSPACES=$MT_WS")
 assert_not_contains "$MT_RUN" 'no repo has' 'no repo holds zzqx/, so there is no repo to name'
@@ -874,15 +876,15 @@ t 'elsewhere: a path two repos have never jumps, and the report names both'
 MT_RUN=$(mt_headless "$MT_WSH" 'hop shared/dir' "HOP_WORKSPACES=$MT_WS")
 assert_contains "$MT_RUN" "st=1 PWD=$MT_WSH"
 assert_contains "$MT_RUN" 'hop: 2 targets matched the query: shared/dir, and picking one needs a terminal.'
-assert_contains "$MT_RUN" 'hop: best matches: ~/personal/hop/shared/dir/, ~/name248/hop/shared/dir/' 'with no history, by path'
+assert_contains "$MT_RUN" 'hop: best matches: ~/personal/hop/shared/dir/, ~/work/hop/shared/dir/' 'with no history, by path'
 assert_contains "$MT_RUN" 'put the repo name in front of the path'
 assert_not_contains "$MT_RUN" 'no exact match' 'both paths are exact, so nothing was read as anything'
 
 t 'elsewhere: of two, the repo visited most recently comes first'
-fixture_histfile "$MT_WSH/name248/hop/somewhere" "$MT_WSH/personal/notes"
+fixture_histfile "$MT_WSH/work/hop/somewhere" "$MT_WSH/personal/notes"
 MT_RUN=$(mt_headless "$MT_WSH" 'hop shared/dir' "HOP_WORKSPACES=$MT_WS")
 export HOP_HISTFILE=/dev/null
-assert_contains "$MT_RUN" 'hop: best matches: ~/name248/hop/shared/dir/, ~/personal/hop/shared/dir/'
+assert_contains "$MT_RUN" 'hop: best matches: ~/work/hop/shared/dir/, ~/personal/hop/shared/dir/'
 
 t 'elsewhere: with a terminal, the two open in the picker on the path, and Enter cds to the one picked'
 stub_fzf_select '' 2
@@ -891,17 +893,17 @@ MT_RUN=$(mt_pickrun "$MT_STUB" "builtin cd -q -- ${(q)MT_WSH}; hop shared/dir" "
 mt_argv "$MT_STUB"
 MT_IN=("${(@f)$(mt_slurp "$MT_STUB/stdin")}")
 assert_eq 1 ${#${(M)reply:#--query=shared/dir}} 'the picker opens on the path as typed'
-assert_contains "${(F)reply}" 'found in 2 places: ~/personal/hop, ~/name248/hop' 'the header names each repo by its path, since two can share a name'
+assert_contains "${(F)reply}" 'found in 2 places: ~/personal/hop, ~/work/hop' 'the header names each repo by its path, since two can share a name'
 assert_eq 2 ${#MT_IN} 'the picker holds just the two candidates'
-assert_contains "$MT_RUN" "PWD=$MT_WSH/name248/hop/shared/dir" 'row 2 is the name248 copy'
+assert_contains "$MT_RUN" "PWD=$MT_WSH/work/hop/shared/dir" 'row 2 is the work copy'
 
 t 'elsewhere: a visit inside hop.old ranks hop.old, never the hop whose name it starts with'
-mkdir -p -- "$MT_WSH/name248/hop.old/shared/dir"
-_hop_fix_git -C "$MT_WSH/name248/hop.old" init -q -b main
-fixture_histfile "$MT_WSH/name248/hop.old/shared"
+mkdir -p -- "$MT_WSH/work/hop.old/shared/dir"
+_hop_fix_git -C "$MT_WSH/work/hop.old" init -q -b main
+fixture_histfile "$MT_WSH/work/hop.old/shared"
 MT_RUN=$(mt_headless "$MT_WSH" 'hop shared/dir' "HOP_WORKSPACES=$MT_WS")
 export HOP_HISTFILE=/dev/null
-assert_contains "$MT_RUN" 'hop: best matches: ~/name248/hop.old/shared/dir/, ~/personal/hop/shared/dir/, ~/name248/hop/shared/dir/'
+assert_contains "$MT_RUN" 'hop: best matches: ~/work/hop.old/shared/dir/, ~/personal/hop/shared/dir/, ~/work/hop/shared/dir/'
 
 t 'elsewhere: the picker names each repo and lines its rows up as one list, from outside a repo or inside one'
 typeset MT_CWD MT_SHAPE
@@ -1015,7 +1017,7 @@ done
 t 'elsewhere: inside a repo, a path only another repo has jumps there, because this repo has nothing close'
 MT_RUN=$(mt_headless "$MT_REPO" 'hop wvlomp/qarnix' "HOP_WORKSPACES=$MT_WS")
 assert_contains "$MT_RUN" "st=0 PWD=$MT_CF/wvlomp/qarnix"
-assert_contains "$MT_RUN" 'hop: wvlomp/qarnix -> ~/name248/configuration/wvlomp/qarnix/ (found in configuration)'
+assert_contains "$MT_RUN" 'hop: wvlomp/qarnix -> ~/work/monorepo/wvlomp/qarnix/ (found in monorepo)'
 
 t 'elsewhere: inside a repo, a path that starts with that repo'"'"'s own name finds it, with no workspace holding it'
 mkdir -p -- "$MT_REPO/zqvelt/morpan"
@@ -1026,11 +1028,11 @@ assert_contains "$MT_RUN" "st=0 PWD=$MT_REPO/zqvelt/morpan" 'T0 never tried the 
 t 'elsewhere: inside a repo, its own match wins: a T0 path, a J2 jump, and a typo pick all stay here'
 MT_RUN=$(mt_headless "$MT_REPO" "hop $SP" "HOP_WORKSPACES=$MT_WS")
 assert_contains "$MT_RUN" "st=0 PWD=$MT_REPO/$SP"
-MT_RUN=$(mt_headless "$MT_REPO" 'hop name012/name169' "HOP_WORKSPACES=$MT_WS")
-assert_contains "$MT_RUN" "st=0 PWD=$MT_REPO/$SP/name169"
-MT_RUN=$(mt_headless "$MT_REPO" 'hop terraform/acount-security' "HOP_WORKSPACES=$MT_WS")
-assert_contains "$MT_RUN" "st=1 PWD=$MT_REPO" 'configuration has terraform/acount-security, but this repo reads it as a typo first'
-assert_contains "$MT_RUN" 'no exact match for: terraform/acount-security'
+MT_RUN=$(mt_headless "$MT_REPO" 'hop team-settlement-svcs-prod/tier-prod' "HOP_WORKSPACES=$MT_WS")
+assert_contains "$MT_RUN" "st=0 PWD=$MT_REPO/$SP/tier-prod"
+MT_RUN=$(mt_headless "$MT_REPO" 'hop terraform/sevices-settlement' "HOP_WORKSPACES=$MT_WS")
+assert_contains "$MT_RUN" "st=1 PWD=$MT_REPO" 'monorepo has terraform/sevices-settlement, but this repo reads it as a typo first'
+assert_contains "$MT_RUN" 'no exact match for: terraform/sevices-settlement'
 
 t 'elsewhere: -c and -R never look in other repos'
 MT_RUN=$(mt_headless "$MT_REPO" 'hop -c wvlomp/qarnix' "HOP_WORKSPACES=$MT_WS")
@@ -1044,9 +1046,9 @@ t 'elsewhere: -p and HOP_JUMP=never still look in other repos, and open the pick
 MT_RUN=$(mt_headless "$MT_WSH" "hop -p $SP" "HOP_WORKSPACES=$MT_WS")
 assert_contains "$MT_RUN" "st=1 PWD=$MT_WSH" 'nothing jumps under -p'
 assert_contains "$MT_RUN" "hop: 1 target matched the query: $SP, and picking one needs a terminal."
-assert_contains "$MT_RUN" "hop: best matches: ~/name248/configuration/$SP/" 'the workspace picker opened instead of the lookup'
+assert_contains "$MT_RUN" "hop: best matches: ~/work/monorepo/$SP/" 'the workspace picker opened instead of the lookup'
 MT_RUN=$(mt_headless "$MT_WSH" "hop $SP" "HOP_WORKSPACES=$MT_WS" HOP_JUMP=never)
-assert_contains "$MT_RUN" "hop: best matches: ~/name248/configuration/$SP/"
+assert_contains "$MT_RUN" "hop: best matches: ~/work/monorepo/$SP/"
 MT_RUN=$(mt_headless "$MT_WSH" 'hop -p p1/x' "HOP_WORKSPACES=$MT_CO")
 assert_contains "$MT_RUN" '2 targets matched the query: p1/x' 'the default-branch checkout is a jump, so -p keeps it a pick'
 assert_contains "$MT_RUN" "st=1 PWD=$MT_WSH"
@@ -1054,7 +1056,7 @@ assert_contains "$MT_RUN" "st=1 PWD=$MT_WSH"
 t 'elsewhere: the lookup logs as T0 with its own timing'
 fixture_tmpdir mtxdbg
 MT_RUN=$(mt_headless "$MT_WSH" "hop $SP" "HOP_WORKSPACES=$MT_WS" HOP_DEBUG=1 "HOP_DEBUG_LOG=$REPLY/log")
-assert_contains "$(mt_slurp "$REPLY/log")" "resolve tier=T0 rule=elsewhere verdict=jump n=1 inj=0 q=$SP target=~/name248/configuration/$SP/ ms="
+assert_contains "$(mt_slurp "$REPLY/log")" "resolve tier=T0 rule=elsewhere verdict=jump n=1 inj=0 q=$SP target=~/work/monorepo/$SP/ ms="
 
 # mt_xcode <hop-args> -> run hop from outside any repo on the account path, then print its code calls and the result.
 mt_xcode() {
@@ -1067,8 +1069,8 @@ mt_xcode() {
 
 t 'elsewhere: every action flag applies to a cross-repo jump'
 assert_eq "code -n $MT_CF/$SP st=0 PWD=$MT_WSH" "$(mt_xcode -o)"
-assert_eq "code -r $MT_CF/$SP/name032.hcl st=0 PWD=$MT_WSH" "$(mt_xcode -e)"
-assert_eq "code -r $MT_CF/$SP/name032.hcl st=0 PWD=$MT_CF/$SP" "$(mt_xcode '--cd -e')"
+assert_eq "code -r $MT_CF/$SP/account.hcl st=0 PWD=$MT_WSH" "$(mt_xcode -e)"
+assert_eq "code -r $MT_CF/$SP/account.hcl st=0 PWD=$MT_CF/$SP" "$(mt_xcode '--cd -e')"
 
 t 'resolve: an injected dir previews its top-level README, and a dir with none previews itself'
 typeset MT_PREV
@@ -1077,13 +1079,13 @@ builtin cd -q -- ${(q)MT_REPO} || exit 96
 typeset _hop_res_verdict _hop_res_tier _hop_res_rule _hop_res_query _hop_res_note _hop_res_target
 typeset -i _hop_res_n _hop_res_m _hop_res_inj
 typeset -a _hop_res_rows reply
-_hop_resolve terraform/account-security \"\$(_hop_generate \$PWD \${=HOP_DEFAULT_KINDS//,/ })\" \$PWD cd auto
+_hop_resolve terraform/services-settlement \"\$(_hop_generate \$PWD \${=HOP_DEFAULT_KINDS//,/ })\" \$PWD cd auto
 typeset r
 for r in \"\${(@)_hop_res_rows[1,_hop_res_inj]}\"; do
 	_hop_res_fields \"\$r\"
 	print -r -- \"\${reply[3]} \${reply[2]#\$PWD/}\"
 done")
-assert_contains "$MT_PREV" 'terraform/name007/ terraform/name007/README.md'
+assert_contains "$MT_PREV" 'terraform/team-settlement-svcs-staging/ terraform/team-settlement-svcs-staging/README.md'
 assert_contains "$MT_PREV" "$SP/ $SP"
 
 # ---------------------------------------------------------------------------
@@ -1101,13 +1103,13 @@ ${2}
 print -r -- \"st=\$? PWD=\$PWD\"" 2>&1
 }
 
-typeset MT_QS="for q in name012/name169 vpc 'trust prod' 'eks security' securty-tooling-prod; do (hop \${=q}; print -r -- \"st=\$? PWD=\$PWD\"); done"
+typeset MT_QS="for q in team-settlement-svcs-prod/tier-prod vpc 'abuse prod' 'eks settlement' settlment-svcs-prod; do (hop \${=q}; print -r -- \"st=\$? PWD=\$PWD\"); done"
 typeset MT_CLEAN
 MT_CLEAN=$(mt_headless "$MT_REPO" "$MT_QS")
 t 'resolve: hostile FZF_DEFAULT_OPTS and an fzf alias change no resolve'
 MT_RUN=$(mt_hostile "alias fzf='fzf --read0'" "$MT_QS")
 assert_eq "$MT_CLEAN" "$MT_RUN" 'a user default leaked into the resolver'"'"'s fzf --filter'
-assert_contains "$MT_RUN" "st=0 PWD=$MT_REPO/$SP/name169" 'control: the J2 jump has to be among the runs compared'
+assert_contains "$MT_RUN" "st=0 PWD=$MT_REPO/$SP/tier-prod" 'control: the J2 jump has to be among the runs compared'
 
 # ---------------------------------------------------------------------------
 # tests/eval_real.zsh, the real-repo sweep harness, driven over the fixture.
@@ -1169,7 +1171,7 @@ done
 assert_empty "${(j:, :)MT_EMPTY}" 'a set with no queries would pass vacuously'
 
 t 'eval_real: the fixture'"'"'s scope+env pairs jump to the account dirs as new jumps'
-assert_contains "$MT_RUN" 'new      scope+env  sec-tools-prod prod  -> terraform/name012/ (T1 dir)'
+assert_contains "$MT_RUN" 'new      scope+env  settlement-svcs-prod prod  -> terraform/team-settlement-svcs-prod/ (T1 dir)'
 
 t 'eval_real: HOP_EVAL_JUMP=never loses every jump today, and the run fails naming them'
 MT_RUN=$(mt_eval HOP_EVAL_JUMP=never -- names)
@@ -1189,7 +1191,7 @@ MT_KW=$REPLY
 fixture_write terraform/team-a/vpc/terragrunt.hcl 'include {}'
 fixture_write terraform/team-b/vpc/terragrunt.hcl 'include {}'
 fixture_write puppet/README.md '# puppet'
-fixture_write kubernetes/services/networking/name220.yaml 'kind: Application'
+fixture_write kubernetes/services/networking/meshgw.yaml 'kind: Application'
 fixture_commit kindword
 fixture_tmpdir kwcfg || return 1
 MT_KWCFG=$REPLY/config.zsh
@@ -1207,11 +1209,11 @@ mt_kw() {
 }
 
 t 'kind word: file as the first word is -k file, says so, and the action still applies'
-MT_RUN=$(mt_kw "$MT_KW" 'file -e name220.yaml')
+MT_RUN=$(mt_kw "$MT_KW" 'file -e meshgw.yaml')
 assert_contains "$MT_RUN" 'hop: reading "file" as -k file'
-assert_contains "$MT_RUN" "calls=code -r $MT_KW/kubernetes/services/networking/name220.yaml"
+assert_contains "$MT_RUN" "calls=code -r $MT_KW/kubernetes/services/networking/meshgw.yaml"
 assert_contains "$MT_RUN" "st=0 PWD=$MT_KW"
-MT_RUN=$(mt_kw "$MT_KW" 'File -e name220.yaml')
+MT_RUN=$(mt_kw "$MT_KW" 'File -e meshgw.yaml')
 assert_contains "$MT_RUN" 'hop: reading "File" as -k file' 'the kind name is compared without case'
 
 t 'kind word: file alone opens on the file kind and never jumps'
@@ -1252,7 +1254,7 @@ assert_not_contains "$MT_RUN" 'reading'
 MT_RUN=$(mt_kw "$MT_KW" 'vpc file')
 assert_contains "$MT_RUN" 'ignored: file'
 assert_not_contains "$MT_RUN" 'reading'
-MT_RUN=$(mt_kw "$MT_KW" '-a file -e name220.yaml')
+MT_RUN=$(mt_kw "$MT_KW" '-a file -e meshgw.yaml')
 assert_not_contains "$MT_RUN" 'reading' '-a already includes every kind'
 
 t 'kind word: a kind that is only part of a word some row holds is still read as -k'
@@ -1270,7 +1272,7 @@ assert_contains "$MT_RUN" "st=0 PWD=$MT_CF/wvlomp/qarnix"
 assert_not_contains "$MT_RUN" 'no targets'
 
 t 'kind word: -w and -R keep it a plain word, and outside a repo it is read only before a path'
-MT_RUN=$(mt_kw "$MT_WSH" 'file name248' "HOP_WORKSPACES=$MT_WS")
+MT_RUN=$(mt_kw "$MT_WSH" 'file work' "HOP_WORKSPACES=$MT_WS")
 assert_not_contains "$MT_RUN" 'reading' 'outside a repo no kind is listed, so -k would only drop the word'
 assert_not_contains "$MT_RUN" 'REPLY=' 'a redeclared local printed itself to stdout'
 MT_RUN=$(mt_kw "$MT_WSH" puppet "HOP_WORKSPACES=$MT_WS")
@@ -1278,7 +1280,7 @@ assert_not_contains "$MT_RUN" 'reading'
 MT_RUN=$(mt_kw "$MT_WSH" "file $SP" "HOP_WORKSPACES=$MT_WS")
 assert_contains "$MT_RUN" 'hop: reading "file" as -k file'
 assert_contains "$MT_RUN" "st=0 PWD=$MT_CF/$SP" 'the path reaches the lookup in other repos, as after a typed -k'
-MT_RUN=$(mt_kw "$MT_KW" '-w file name248' "HOP_WORKSPACES=$MT_WS")
+MT_RUN=$(mt_kw "$MT_KW" '-w file work' "HOP_WORKSPACES=$MT_WS")
 assert_not_contains "$MT_RUN" 'reading'
 MT_RUN=$(mt_kw "$MT_KW" '-R file' "HOP_WORKSPACES=$MT_WS")
 assert_not_contains "$MT_RUN" 'reading'

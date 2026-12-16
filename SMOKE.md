@@ -70,12 +70,12 @@ exec zsh && cd "$REPO" && hop
 `tests/suite_match.zsh` covers which tier and rule every query gets, and what the picker is handed.
 What it cannot see is how the opened picker looks and behaves under real keys:
 
-- [ ] `hop acct sec prod` opens with the account dir first, then its units; the first key you type
+- [ ] `hop team set prod` opens with the account dir first, then its units; the first key you type
       re-sorts the list into fzf's own order; `esc` into NORMAL keeps the filtered rows, and a second
       `esc` shows every row.
-- [ ] `hop securty-tooling-prod` opens with `no exact match for: ... (showing: ...)` as the header's
+- [ ] `hop settlment-svcs-prod` opens with `no exact match for: ... (showing: ...)` as the header's
       first line, above the mode legend, and the legend is still intact after `esc` and `/`.
-- [ ] On fzf 0.67.0 or later, type `terraform/team-sec` so the list scrolls along the path: the name
+- [ ] On fzf 0.67.0 or later, type `terraform/team-set` so the list scrolls along the path: the name
       column stays visible. Check an 80-column terminal too.
 - [ ] The dim path column is readable on both a light and a dark theme.
 - [ ] On fzf 0.60.3 (`PATH=<dir holding 0.60.3>:$PATH`), Enter on a row from `hop vpc` cds to it:
@@ -95,8 +95,8 @@ otherwise:
       lands in that repo's window and the explorer reveals it.
 - [ ] `hop -o` on a file outside every open folder opens it as a loose tab.
 - [ ] `hop -o` on a directory whose folder is already open focuses that window instead of a new one.
-- [ ] `hop -e` on a tg leaf expands the unit in the repo's window, and `hop -e sec-tools-prod`
-      reveals `name032.hcl`.
+- [ ] `hop -e` on a tg leaf expands the unit in the repo's window, and `hop -e settlement-svcs-prod`
+      reveals `account.hcl`.
 - [ ] Over SSH with no VS Code attached, and with `VSCODE_IPC_HOOK_CLI` pointing at a dead socket,
       `hop --cd -o vpc prod` prints one notice and still cds.
 - [ ] In a VS Code Remote-SSH terminal, `hop -o` reaches the window rather than falling back.

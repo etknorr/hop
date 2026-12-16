@@ -97,11 +97,11 @@ builtin cd -q -- ${(q)LY_REPO} || exit 96
 ${code}" >/dev/null 2>&1
 }
 
-typeset LY_SP=terraform/name012
+typeset LY_SP=terraform/team-settlement-svcs-prod
 if [[ -n $IT_REAL_FZF ]]; then
 	stub_fzf_select '' 1
 	typeset LY_STUB=$REPLY
-	ly_pickrun "$LY_STUB" 'hop acct sec prod'
+	ly_pickrun "$LY_STUB" 'hop team set prod'
 	LAY_CASES+=(injected)
 	LAY_DESC[injected]='resolver pick, injected ancestor included,'
 	LAY_WORDS[injected]=5
@@ -133,11 +133,11 @@ fixture_config_reset
 # ---------------------------------------------------------------------------
 # The repo picker, with the retired copies that once pushed their rows out of line.
 # ---------------------------------------------------------------------------
-typeset LY_RETIRED=name030.retired-2026-09-14
+typeset LY_RETIRED=payments-monorepo.retired-2026-09-14
 typeset -a LY_REPOS=()
-for n in configuration configuration.retired-2026-09-14 name030 "$LY_RETIRED" web; do
-	mkdir -p -- "$HOP_FIX_HOME/name248/$n" || return 1
-	LY_REPOS+=("$HOP_FIX_HOME/name248/$n")
+for n in monorepo monorepo.retired-2026-09-14 payments-monorepo "$LY_RETIRED" web; do
+	mkdir -p -- "$HOP_FIX_HOME/work/$n" || return 1
+	LY_REPOS+=("$HOP_FIX_HOME/work/$n")
 done
 
 LAY_CASES+=(repo)
@@ -213,16 +213,16 @@ lay_plain "$REPLY"
 assert_eq 'api sbx sandbox' "${(j: :)${=REPLY}}"
 
 t 'layout: a repo row is only its name and kind, because scope, env and region are always -'
-lay_row "${LAY_ROWS[repo]}" configuration
+lay_row "${LAY_ROWS[repo]}" monorepo
 lay_plain "$REPLY"
-assert_eq 'configuration repo' "${(j: :)${=REPLY}}"
+assert_eq 'monorepo repo' "${(j: :)${=REPLY}}"
 
-t 'layout: a 41-character retired copy fits under the cap, so it shows whole beside the live repo'
+t 'layout: a 36-character retired copy fits under the cap, so it shows whole beside the live repo'
 lay_row "${LAY_ROWS[repo]}" "$LY_RETIRED"
 assert_nonempty "$REPLY" 'no repo row shows the whole retired name'
 typeset -a LY_F=("${(@ps:\t:)REPLY}")
 lay_plain "${LY_F[4]}"
-assert_eq "~/name248/${LY_RETIRED}/" "$REPLY" 'rel still carries the whole name'
+assert_eq "~/work/${LY_RETIRED}/" "$REPLY" 'rel still carries the whole name'
 
 t 'layout: a row built from _hop_row_like drops the same columns as its list'
 rows=(${(f)LAY_ROWS[like]})
@@ -305,8 +305,8 @@ assert_nonempty "$REPLY" "the long name is not clipped at both ends: ${LY_OUT}"
 t 'resolve: a match whose name is clipped, but whose rel spells it whole, does not block a display jump'
 if [[ -n $IT_REAL_FZF ]]; then
 	LY_OUT=$(hop_probe "typeset _hop_gen_raw=1 rows REPLY _hop_gen_root=/r
-rows=\$(_hop_row tg acct dev - ml /r/terraform/ml /r/terraform/ml
-_hop_row helm k8s - - name000-with-a-name-long-enough-to-clip /r/k8s/name000-with-a-name-long-enough-to-clip /r/k8s/name000-with-a-name-long-enough-to-clip.yaml f)
+rows=\$(_hop_row tg team dev - ml /r/terraform/ml /r/terraform/ml
+_hop_row helm k8s - - build-pipelines-acme-macos-runner-dev-with-a-name-long-enough-to-clip /r/k8s/build-pipelines-acme-macos-runner-dev-with-a-name-long-enough-to-clip /r/k8s/build-pipelines-acme-macos-runner-dev-with-a-name-long-enough-to-clip.yaml f)
 _hop_layout \"\$rows\"
 typeset _hop_res_verdict _hop_res_tier _hop_res_rule _hop_res_query _hop_res_note _hop_res_target
 typeset -i _hop_res_n _hop_res_m _hop_res_inj
