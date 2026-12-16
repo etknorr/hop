@@ -200,7 +200,7 @@ cp ~/.local/share/hop/workspaces.example ~/.config/hop/workspaces
 |---|---|
 | `hop` | pick from the default kinds, starting in NORMAL mode |
 | `hop vpc prod` | a clear match jumps with no UI; otherwise the picker opens on the best matches first. See [How a query resolves](#how-a-query-resolves) |
-| `hop terraform/acct-x` | a path that exists jumps straight there, before any matching, even from outside its repo when only one repo has it, or only one of that repo's checkouts is on its default branch |
+| `hop terraform/team-x` | a path that exists jumps straight there, before any matching, even from outside its repo when only one repo has it, or only one of that repo's checkouts is on its default branch |
 | `hop /` or `hopr` | `cd` to the repo root |
 | `hop -` | `cd -` |
 | `hopw` | `cd` to the workspace containing `$PWD`, deepest match winning |
@@ -563,8 +563,8 @@ query. The trailing `/` is what marks a directory target:
 
 | Target | `rel` |
 |---|---|
-| a directory | `terraform/acct-security-tooling-prod/env-prod/` |
-| a file | `kubernetes/services/monitoring/grafana.yaml` |
+| a directory | `terraform/team-settlement-svcs-prod/tier-prod/` |
+| a file | `kubernetes/services/monitoring/uptime.yaml` |
 | the repo root | `./` |
 | a workspace or repo row | `~/work/code/` |
 
@@ -626,7 +626,7 @@ stops at the first one that finds something:
 1. **Literal path**: one word that holds a `/`, starts with `~`, `./` or `../`, or is a bare `.` or
    `..`, and names a real directory or file jumps there before anything is enumerated, in about a
    millisecond. `hop -o .` opens the directory you're in. The match ignores case and lands on the
-   on-disk spelling, so `hop Terraform/ACCT-x` cds to `terraform/acct-x`. `./x` and `../x` are
+   on-disk spelling, so `hop Terraform/TEAM-x` cds to `terraform/team-x`. `./x` and `../x` are
    relative to `$PWD`, `/x` is relative to the repo root first (as `hop /` is), and anything else
    tries `$PWD` and then the root. `-k` doesn't narrow it, since no kind is consulted, and `-w`,
    `-R` and `-p` skip it.
@@ -634,18 +634,18 @@ stops at the first one that finds something:
    A path that isn't under `$PWD` or the repo root is looked up in every repo hop knows
    (`$HOP_REPOS`, or every repo in your workspaces), with or without the repo's name in front, and
    under every workspace root. It ignores case the same way. So from `~`, both
-   `hop terraform/acct-x` and `hop configuration/terraform/acct-x` land in `configuration`, as long
+   `hop terraform/team-x` and `hop monorepo/terraform/team-x` land in `monorepo`, as long
    as no other repo has the same path. One match jumps and prints where it was found:
-   `hop: terraform/acct-x -> ~/work/configuration/terraform/acct-x/ (found in configuration)`.
+   `hop: terraform/team-x -> ~/work/monorepo/terraform/team-x/ (found in monorepo)`.
 
    Two or more jump only when every one is a checkout of the same origin repo and exactly one of
    them is checked out on its default branch. Origins are compared by `remote.origin.url` with the
    scheme, the user and a trailing `.git` dropped, ignoring case, so `git@github.com:org/repo` and
    `https://github.com/org/repo.git` count as one. The default branch is what `origin/HEAD` names,
    else `main` if the repo has it, else `master` if it has that, and a detached HEAD isn't on any
-   branch. So when a clone, a retired copy and two worktrees of `configuration` hold the path and
+   branch. So when a clone, a retired copy and two worktrees of `monorepo` hold the path and
    only one of them is on `main`, hop lands there, and the note says why:
-   `(found in configuration, the main checkout of 4)`. hop reads this from each checkout's own git
+   `(found in monorepo, the main checkout of 4)`. hop reads this from each checkout's own git
    files rather than running `git`, so it costs a few milliseconds. `HOP_JUMP=unique` turns this
    rule off, since there the path names more than one target. When they don't jump, the picker
    opens on just those, each row named by its repo, the repo you visited most recently first, then
@@ -653,7 +653,7 @@ stops at the first one that finds something:
 
    Inside a repo, other repos are tried only when the repo has nothing close to the query, so
    a match or a typo pick in the repo you're in still wins. The lookup needs a `/` with a name
-   after it, so `hop configuration/` is still matched like any other query. It skips paths
+   after it, so `hop monorepo/` is still matched like any other query. It skips paths
    starting with `./`, `../`, `/` or `~` and paths with a `.` or `..` segment, and it's off under
    `-c`, which keeps the search under `$PWD`. Under `-p` or `HOP_JUMP=never` it still runs, and
    even one match opens the picker. A misspelt path isn't corrected here. When no repo has the path
@@ -668,31 +668,31 @@ stops at the first one that finds something:
    or `--nth=1` can't change what jumps, and the picker resets `--nth`, `--tac` and `--scheme`, the
    defaults that would change which rows match or their order.
 3. **Rewrite**: a word that no path contains is fixed against the words the paths do contain: one
-   typo from 4 letters, two from 8, or an abbreviation from 6. `routemaxter` reads as
-   `routemaster`. A word the paths already hold is abbreviated only when nothing matched without
-   that, so `terraform/account-security` reads as `terraform account | acct security`, while
-   `routemaster-prod` stays `routemaster prod` instead of gaining `raster`. A word run together
-   from two or three path words is split back into them, so `externaldns` reads as `external dns`,
+   typo from 4 letters, two from 8, or an abbreviation from 6. `postmaxter` reads as
+   `postmaster`. A word the paths already hold is abbreviated only when nothing matched without
+   that, so `terraform/services-settlement` reads as `terraform services | svcs settlement`, while
+   `postmaster-prod` stays `postmaster prod` instead of gaining `poster`. A word run together
+   from two or three path words is split back into them, so `externalapi` reads as `external api`,
    and a short env word no path holds reads as its long form: `prd` as `prod`, `stg` as `staging`.
    If one word can't be explained, this step finds nothing, so a nonsense word is never turned
    into a match.
 4. **Loose**: initials, or the letters in order within one path segment, starting with its first
-   letter: `kps` and `kubeprom` both find `kube-prometheus-stack`.
+   letter: `kps` and `kubepuls` both find `kube-pulse-stack`.
 5. **Relaxed**: with two or more words, each word is read on its own by whichever step above finds
    it, the ones nothing reads are dropped, and the picker's header says so: `ignored: zzqx`. When
    every word matches alone but no row holds them all, the picker shows the rows that hold all but
-   one, smallest set first, and the header says `ignored: one of: routemaster, dev`.
+   one, smallest set first, and the header says `ignored: one of: postmaster, dev`.
 6. **Nothing close**: the picker opens on your query with no rows, ready to edit.
 
 Before any of these, a first word that names a registered kind outside your default set is read
 as `-k` when that kind has targets in this repo and no default target holds the word as a whole
-word of its name line or its path. So with `file` not a default kind, `hop file aeraki.yaml` is
-`hop -k file aeraki.yaml`, and hop prints `hop: reading "file" as -k file`. `hop file` alone opens
+word of its name line or its path. So with `file` not a default kind, `hop file meshgw.yaml` is
+`hop -k file meshgw.yaml`, and hop prints `hop: reading "file" as -k file`. `hop file` alone opens
 the picker on that kind, even when it holds one target. `hop -k file` is the form that jumps to a
 lone target. A default kind such as `tg`, a kind name after the first word, a kind with no targets
 here, and a word some default target holds all stay plain words, so `hop puppet` in a repo with a
 top-level `puppet/` still goes to that dir. A kind name that's only part of a word, as `conf` is of
-`aws-config`, doesn't count as held. Nothing is read as `-k` when you pass `-k` or `-a`, or under
+`app-config`, doesn't count as held. Nothing is read as `-k` when you pass `-k` or `-a`, or under
 `-w` or `-R`, which list no kinds. Outside a repo it's read only when one path follows it, so
 `hop file terraform/x` from `~` looks the path up in your repos as `hop -k file terraform/x` does,
 while `hop puppet` from `~` stays a workspace query. With no terminal, a rest that matches nothing
@@ -702,27 +702,27 @@ is reported as `nothing matched the query: zzqx with -k file`.
 
 Whether a query jumps is decided by the rules below, never by a score, because fzf doesn't expose
 one. Only a literal path, an exact match, or a rewrite that changed nothing but separators or case
-(`security_tooling_prod`) may jump. A typo fix or a loose match always opens the picker, best match
+(`settlement_svcs_prod`) may jump. A typo fix or a loose match always opens the picker, best match
 first, because a typo costs you one Enter and a false jump costs a wrong `cd` or a wrong VS Code
 window. An exact match jumps when one of these holds, checked in this order:
 
 | Rule | When | Example |
 |---|---|---|
-| J1 | exactly one target matches | `eks security` |
-| J1b | every match is in one directory, and Enter is plain `cd` | `monitoring/grafana`, whose files all sit in `kubernetes/services/monitoring/` |
+| J1 | exactly one target matches | `eks settlement` |
+| J1b | every match is in one directory, and Enter is plain `cd` | `monitoring/uptime`, whose files all sit in `kubernetes/services/monitoring/` |
 | J3 | exactly one row matches on its name line alone, and no other match's name line is clipped with `…`, except a name its path spells out whole, which is matched whole | `disaster-recovery prod` |
-| J0 | at the workspace and repo levels only: one word, and exactly one target's name is that word | `configuration` from `~`, past `configuration.retired-2026-09-14` |
-| J2 | every match is under one directory, the words name that directory on whole-word boundaries, and none of them is a kind name | `security-tooling-prod` jumps to `terraform/acct-security-tooling-prod/` |
+| J0 | at the workspace and repo levels only: one word, and exactly one target's name is that word | `monorepo` from `~`, past `monorepo.retired-2026-09-14` |
+| J2 | every match is under one directory, the words name that directory on whole-word boundaries, and none of them is a kind name | `settlement-svcs-prod` jumps to `terraform/team-settlement-svcs-prod/` |
 
 The name line is all hop searched before paths were added, so a query that jumped before still
 jumps, unless another match has a clipped kind, scope, env or region, or a clipped name its path
 doesn't spell out whole.
 
 J2 prints one line saying why it jumped, such as
-`hop: security-tooling-prod -> terraform/acct-security-tooling-prod/ (all 3 matches are under it)`,
-and J0 names what it skipped: `hop: configuration -> ~/work/code/configuration/ (exact name; 3
+`hop: settlement-svcs-prod -> terraform/team-settlement-svcs-prod/ (all 3 matches are under it)`,
+and J0 names what it skipped: `hop: monorepo -> ~/work/code/monorepo/ (exact name; 3
 others contain it)`. A jump on a rewrite of separators says how it read the words, as
-`hop: routemaster-prod -> ... (read as: routemaster prod)`.
+`hop: postmaster-prod -> ... (read as: postmaster prod)`.
 `kub` doesn't jump to `kubernetes/`, because a prefix isn't a whole word, and `tg vpc` doesn't jump
 by J2, because `tg` names a whole family. Under any mode but plain `cd`, `cd+reveal` included, J1b
 doesn't collapse the files in one directory, because each file is a target of its own.
@@ -735,7 +735,7 @@ rewrite and no added rows.
 Outside a repo, a path is looked up in your repos and workspace roots first, as step 1 describes.
 Any other query is resolved against your workspaces, and when none matches exactly hop tries your
 repos too and keeps the closer result, a tie going to the workspaces. So `hop tf eks` from `~`
-lands on `tf-aws-eks` instead of a workspace that only matched `tf`.
+lands on `tf-eks-cluster` instead of a workspace that only matched `tf`.
 
 `HOP_JUMP` sets how eager this is. `auto` allows every rule above. `unique` allows literal paths,
 J1, J1b and J3, so a query jumps only when it names one target. `never` always opens the picker,
@@ -743,10 +743,10 @@ and `-p` is `never` for one call.
 
 #### The picker
 
-When a query opens the picker, the closest matches come first: `acct sec prod` lists the account
+When a query opens the picker, the closest matches come first: `team set prod` lists the account
 directory and then its units. The first key you type hands the order back to fzf. The header's
 first line says when the query was rewritten, for example
-`no exact match for: securty-tooling-prod (showing: security tooling prod)`, or
+`no exact match for: settlment-svcs-prod (showing: settlement svcs prod)`, or
 `(read as: prod vpc)` for `prod_vpc`, whose words were only split apart. Typing in the picker is
 plain fzf: it searches the paths, but it doesn't correct typos. With no terminal, a pick can't be
 shown, so hop prints how many targets matched, the best three paths, and what would let it jump:
