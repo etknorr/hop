@@ -9,6 +9,7 @@ local hopdir=$1 root=$2 out=$3 jump=$4 repo=${5:-$1}
 export HOP_HISTFILE=/dev/null
 source "$hopdir/hop.zsh" || exit 3
 source "$repo/testdata/resolve_runner.zsh" || exit 3
+source "$repo/test/parity/gen.zsh" || exit 3
 builtin cd -q -- "$root" || exit 2
 
 local -a kinds=(${=${HOP_DEFAULT_KINDS//,/ }}) all names pref3 scopeenv nameenv words w reply
@@ -36,9 +37,8 @@ for n in "${(@f)$(<"$hopdir/tests/fixtures/dictionary.txt")}"; do
 	_hop_match "$n" "$targets" || words+=("$n")
 done
 
-local -a corpus typo relaxed
-corpus=("${(@f)$(<"$repo/test/parity/corpus/queries.txt")}")
-corpus=(${corpus:#})
+local -a corpus v03 away typo relaxed
+parity_sets "$root"
 local -i i=0
 for n in "${names[@]}"; do
 	(( ${#n} >= 5 )) && typo+=("${n[1]}${n[3]}${n[2]}${n[4,-1]}")
