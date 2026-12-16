@@ -110,7 +110,7 @@ for q in \
 	vpc Vpc 'TG vpc' tg nomad helm kub kubernetes values 'eks settlement' 'vpc settlement !staging' '^vpc' \
 	'team set prd' stg prod_vpc 'abuse prod' 'settlement vpc' 'infrastructure dev' 'data prod' 'active infrastructure' monitoring/uptime abg zzqx zzzz 'vpc zzqx' tracer \
 	'kps zzqx' 'postmaxter kps zzqx' 'postmaster dev' \
-	"'settlement-svcs-prod" 'settlment-svcs-prod$' '^terraform/team-settlment' setltemnet-svcs-prod \
+	"'settlement-svcs-prod" 'settlment-svcs-prod$' '^terraform/team-settlment' setltemnet-svcs-prod setitgns \
 	"${MT_NONSENSE[@]}"; do
 	mt_case "$q"
 done
@@ -293,8 +293,10 @@ for w in settlment-svcs-prod settelment-svcs-prod; do
 	mt_get "$w"
 	assert_eq 'settlement svcs prod' "${reply[15]}"
 done
-# Eight letters or more allow two edits, and setltemnet is two transpositions from settlement.
-mt_pick T2 4 "$SP/" setltemnet-svcs-prod
+# Eight letters allow two edits, and setitgns is two transpositions from settings, so this pins the cut-off at 8.
+mt_pick T2 2 - setitgns
+mt_get setitgns
+assert_eq settings "${reply[15]}"
 for w in postmaxter psotmaster postmastr; do
 	mt_pick T2 2 - "$w"
 	mt_get "$w"
