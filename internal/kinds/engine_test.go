@@ -63,7 +63,7 @@ func TestGoldenRows(t *testing.T) {
 		t.Run(k, func(t *testing.T) {
 			golden := testdata("golden/" + k + ".rows")
 			if *update {
-				out, err := testfix.Zsh(testdata("fixture-fn.zsh"), `_hop_generate "$1" "$2"`, nil, root, k)
+				out, err := testfix.ZshGolden(testdata("fixture-fn.zsh"), `_hop_generate "$1" "$2"`, nil, root, k)
 				if err != nil {
 					t.Fatal(err)
 				}

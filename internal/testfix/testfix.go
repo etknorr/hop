@@ -157,6 +157,9 @@ func HaveZsh() bool {
 // RefLayout is the zsh hop release every live-zsh test is held to.
 const RefLayout = "v0.3.1"
 
+// GoldenLayout is the release whose per-row layout the -update goldens are captured in, as rows.Render draws it.
+const GoldenLayout = "v0.2.0"
+
 const refDone = ".hop-ref-complete"
 
 // RefHome is hop at a release tag, unpacked once from the worktree's git objects into the temp dir.
@@ -218,6 +221,15 @@ func Zsh(cfg, script string, env []string, args ...string) (string, error) {
 	home := RefHome(RefLayout)
 	if home == "" {
 		return "", fmt.Errorf("zsh hop %s is not available", RefLayout)
+	}
+	return ZshAt(home, cfg, script, env, args...)
+}
+
+// ZshGolden is Zsh against GoldenLayout, for the -update paths that rewrite a golden.
+func ZshGolden(cfg, script string, env []string, args ...string) (string, error) {
+	home := RefHome(GoldenLayout)
+	if home == "" {
+		return "", fmt.Errorf("zsh hop %s is not available", GoldenLayout)
 	}
 	return ZshAt(home, cfg, script, env, args...)
 }

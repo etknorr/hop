@@ -39,7 +39,7 @@ func expandHome(c []string) []string {
 	return out
 }
 
-func zshRows(t *testing.T) string {
+func zshRows(t *testing.T, zsh func(cfg, script string, env []string, args ...string) (string, error)) string {
 	t.Helper()
 	script := `local _hop_gen_root=$1; shift
 local -a c
@@ -51,7 +51,7 @@ done`
 	for _, c := range cases {
 		args = append(args, strings.Join(expandHome(c), "\x1f"))
 	}
-	out, err := testfix.Zsh("/dev/null", script, nil, args...)
+	out, err := zsh("/dev/null", script, nil, args...)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,7 +69,7 @@ func goRows() string {
 func TestRenderGolden(t *testing.T) {
 	golden := filepath.Join(testfix.ModuleRoot(), "testdata", "golden", "row.golden")
 	if *update {
-		os.WriteFile(golden, []byte(zshRows(t)), 0o644)
+		os.WriteFile(golden, []byte(zshRows(t, testfix.ZshGolden)), 0o644)
 	}
 	want, err := os.ReadFile(golden)
 	if err != nil {
@@ -101,7 +101,7 @@ func TestRenderLiveZsh(t *testing.T) {
 		c = expandHome(c)
 		b.WriteString(List([]Row{New(c[0], c[1], c[2], c[3], c[4], c[5], c[6], len(c) > 7)}, "/r", nil)[0] + "\n")
 	}
-	if got, want := strings.ReplaceAll(b.String(), os.Getenv("HOME"), "@HOME@"), zshRows(t); got != want {
+	if got, want := strings.ReplaceAll(b.String(), os.Getenv("HOME"), "@HOME@"), zshRows(t, testfix.Zsh); got != want {
 		t.Errorf("go and _hop_row differ\n got  %q\n want %q", got, want)
 	}
 }

@@ -214,7 +214,7 @@ func (o out) line(k kase) string {
 	return strings.Join(append(f, strings.Join(relsOf(r.Rows), ","), r.Query, r.Note, o.report), "\t")
 }
 
-func (f *fix) zshTable(t *testing.T, ks []kase) map[string]string {
+func (f *fix) zshTable(t *testing.T, ks []kase, zsh func(cfg, script string, env []string, args ...string) (string, error)) map[string]string {
 	t.Helper()
 	cf := filepath.Join(t.TempDir(), "cases")
 	var b strings.Builder
@@ -226,7 +226,7 @@ func (f *fix) zshTable(t *testing.T, ks []kase) map[string]string {
 	if f.vim {
 		env = []string{"HOP_VIM=1"}
 	}
-	got, err := testfix.Zsh(testdata("match.zsh"), `source "$1" && hx_runner "$2" "$3"`, env, testdata("resolve_runner.zsh"), f.root, cf)
+	got, err := zsh(testdata("match.zsh"), `source "$1" && hx_runner "$2" "$3"`, env, testdata("resolve_runner.zsh"), f.root, cf)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -286,7 +286,7 @@ func TestGoldenTable(t *testing.T) {
 		if !testfix.HaveZsh() {
 			t.Fatal("-update needs zsh and hop.zsh")
 		}
-		z := f.zshTable(t, ks)
+		z := f.zshTable(t, ks, testfix.ZshGolden)
 		var b strings.Builder
 		for _, k := range ks {
 			b.WriteString(strings.ReplaceAll(z[k.key()], f.root, "@ROOT@") + "\n")
@@ -311,7 +311,7 @@ func TestLiveZsh(t *testing.T) {
 	for _, vim := range []bool{false, true} {
 		f := *matchFix(t)
 		f.vim = vim
-		compareTables(t, ks, f.zshTable(t, ks), f.goTable(ks, f.fit), fmt.Sprintf("live zsh, HOP_VIM=%v", vim))
+		compareTables(t, ks, f.zshTable(t, ks, testfix.Zsh), f.goTable(ks, f.fit), fmt.Sprintf("live zsh, HOP_VIM=%v", vim))
 	}
 }
 
